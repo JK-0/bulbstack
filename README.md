@@ -1,14 +1,37 @@
 # ESP32 smart bulb
 
-A 230V colour smart bulb with its own cloud, designed to launch in India and
-then expand to other countries. This is work in progress, not a finished or
-certified product: see [what is done, and what is not](#what-is-done-and-what-is-not).
+[![Tests](https://github.com/JK-0/esp32-smart-bulb/actions/workflows/tests.yml/badge.svg)](https://github.com/JK-0/esp32-smart-bulb/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Status: prototype](https://img.shields.io/badge/status-prototype%2C%20not%20certified-orange)](#what-is-done-and-what-is-not)
+[![ESP32-C3](https://img.shields.io/badge/ESP32--C3-ESP--IDF%205.5-e7352c?logo=espressif&logoColor=white)](firmware/README.md)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white)](customer-app/README.md)
+[![Terraform](https://img.shields.io/badge/Terraform-AWS-844fba?logo=terraform&logoColor=white)](aws-cloud/README.md)
+[![KiCad](https://img.shields.io/badge/KiCad-PCB-314cb0?logo=kicad&logoColor=white)](hardware/control-board/README.md)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-2a9d4b)](CONTRIBUTING.md)
+[![Sponsor](https://img.shields.io/badge/%E2%99%A5-Sponsor-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/JK-0)
+
+**An open-source Wi-Fi colour bulb, from the chip to the cloud.** Firmware, control board, customer app,
+factory app and AWS infrastructure, designed to launch in India first and then in other countries.
+
+**[Project manual](docs/MANUAL.md)**: setup, workflows, diagrams and every setting ·
+**[Try it without hardware](#try-it-without-hardware)** · **[Status](#what-is-done-and-what-is-not)**
 
 > **Danger: 230V can kill.** This project has no mains circuit to build at home.
 > The power electronics must be designed, built and tested by a qualified
 > manufacturer, using the [hardware specification](hardware/README.md). Never open
 > a mains bulb, and never connect USB or a programmer to a bulb on mains power.
 > Many bulb drivers are not isolated, so every part inside can be live.
+
+## What you get
+
+- **Your own cloud.** Runs on one machine with Docker, or on AWS. No other company holds the data.
+- **A bulb that always lights up.** The wall switch works without internet, and the last colour comes back.
+- **One certificate per bulb.** A hacked bulb can't read or control another.
+- **A real production path.** Batches, labels, testing, release and blocking, with a tool that uploads to each board and locks its chip.
+- **Safe updates.** Signed, offered to a few bulbs first, and undone if they fail.
+- **Files for the manufacturer.** Specification, control board PCB, tests and a launch plan.
+
+## How it works
 
 There are two web apps. **Customers** use one to control their bulbs. The
 **manufacturer's staff** use the other to register bulbs, test them and release
@@ -60,10 +83,12 @@ A customer can only add a bulb that is ready to sell. Staff can block a bulb at 
 | [`aws-cloud/`](aws-cloud) | Terraform to run both apps on AWS |
 | [`factory-upload/`](factory-upload) | Tool that puts the firmware and an identity on each bulb in production |
 | [`firmware/`](firmware) | ESP32-C3 firmware in C (ESP-IDF) |
+| [`docs/`](docs) | Project manual and launch plan |
 | [`hardware/`](hardware) | Specification for the manufacturer, the control board PCB, and a small LED board for development |
 
 | Guide | Read it to |
 |---|---|
+| [**Project manual**](docs/MANUAL.md) | Get the whole picture: setup, workflows, settings, commands |
 | [Customer app](customer-app/README.md) | Understand and change accounts and bulb control |
 | [Factory app](factory-app/README.md) | Register, test, release and block bulbs |
 | [Factory upload tool](factory-upload/README.md) | Upload to a whole batch of boards, and print their labels |
@@ -132,6 +157,19 @@ An ESP32-C3 board and a USB cable are enough. The
 | Alexa, Google Home, Apple Home, Matter | Not built |
 | Phone app | Web app only. Wi-Fi setup uses Espressif's app for now |
 
+## Contribute
+
+Results from real boards are the most useful help right now. See [how to contribute](CONTRIBUTING.md), or
+[open an issue](https://github.com/JK-0/esp32-smart-bulb/issues). Please report security problems [privately](SECURITY.md).
+
+## Sponsor
+
+This project is free and open source. The next steps cost money: test boards, PCB prototypes,
+a hardware review and certification. If it is useful to you, you can
+[sponsor it on GitHub](https://github.com/sponsors/JK-0).
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), for the code, the boards and the documentation. You may use and sell what you make from it,
+without any warranty. Espressif's module footprint inside the control board has
+[its own licence](hardware/control-board/README.md#what-was-checked).

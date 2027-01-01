@@ -244,9 +244,9 @@ Run `../local/test.sh`, commit, then run `./deploy.sh india`.
 Use a file built and signed as in the [firmware guide](../firmware/README.md#release-an-update):
 
 ```sh
-./manage.sh ota 1.1.0 ../firmware/build/smart_bulb.bin --device b-TEST-ID
-./manage.sh ota 1.1.0 ../firmware/build/smart_bulb.bin --percent 5
-./manage.sh ota 1.1.0 ../firmware/build/smart_bulb.bin --percent 100
+./manage.sh ota 1.1.0 ../firmware/build-production/bulb-1.1.0.bin --device b-TEST-ID
+./manage.sh ota 1.1.0 ../firmware/build-production/bulb-1.1.0.bin --percent 5
+./manage.sh ota 1.1.0 ../firmware/build-production/bulb-1.1.0.bin --percent 100
 ```
 
 ### When something is wrong

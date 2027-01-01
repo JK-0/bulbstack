@@ -1,0 +1,76 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", "LICENSE"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apps:
+    name: Customer and factory apps
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./local/test.sh
+
+  upload-tool:
+    name: Factory upload tool
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r factory-upload/requirements.txt esp-idf-nvs-partition-gen==0.4.0
+      - run: python -m unittest -v
+        working-directory: factory-upload
+
+  firmware:
+    name: Firmware
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container: espressif/idf:v5.5.7
+    defaults:
+      run:
+        shell: bash
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test the light logic
+        run: |
+          gcc -Wall -fsanitize=address,undefined -Imain -I"$IDF_PATH/components/json/cJSON" \
+            test/test_light.c main/light.c main/light_json.c "$IDF_PATH/components/json/cJSON/cJSON.c" \
+            -lm -o /tmp/test_light
+          /tmp/test_light
+      - name: Build for development
+        run: . "$IDF_PATH/export.sh" && idf.py build
+      - name: Build and sign for production, with a throwaway key
+        run: |
+          . "$IDF_PATH/export.sh"
+          python release.py new-key /tmp/throwaway.pem
+          python release.py build /tmp/throwaway.pem
+
+  aws:
+    name: AWS infrastructure
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: aws-cloud
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - run: terraform init -backend=false
+      - run: terraform validate
+      - run: terraform test
