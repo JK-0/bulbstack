@@ -134,7 +134,7 @@ Create the first admin from the command line. It prints a link that works once, 
 
 ```sh
 docker compose exec factory python manage.py invite boss@example.com   # one machine, in local/
-./manage.sh invite boss@example.com                                    # AWS, in cloud/
+./manage.sh invite boss@example.com                                    # AWS, in aws-cloud/
 ```
 
 After that, admins invite each other by email, under **Staff** on the page.

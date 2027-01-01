@@ -13,7 +13,7 @@ batch-*.zip
 !*.example
 .env*
 secrets*
-!cloud/secrets.tf
+!aws-cloud/secrets.tf
 *.pem
 *.key
 

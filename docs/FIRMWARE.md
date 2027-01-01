@@ -102,6 +102,6 @@ your manufacturer:
    docker compose exec customer python manage.py ota 1.1.0 https://files.example.com/bulb-1.1.0.bin --percent 100
    ```
 
-   On AWS, [`cloud/manage.sh`](../cloud/README.md#update-firmware) uploads and offers the file in one step.
+   On AWS, [`aws-cloud/manage.sh`](../aws-cloud/README.md#update-firmware) uploads and offers the file in one step.
 
 Each bulb reports its version in its state. Bulbs ignore offers that are not newer.

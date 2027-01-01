@@ -11,7 +11,7 @@ the separate [factory app](../factory-app/README.md).
 - [Security](#security)
 - [Develop](#develop)
 
-To run it, see [One machine](../local/README.md) or [AWS](../cloud/README.md).
+To run it, see [One machine](../local/README.md) or [AWS](../aws-cloud/README.md).
 
 ## Design
 
@@ -235,7 +235,7 @@ flowchart LR
     edit["Edit the code"] --> test["local/test.sh"]
     test -->|fails| edit
     test -->|passes| commit["Commit"]
-    commit --> deploy["cloud/deploy.sh"]
+    commit --> deploy["aws-cloud/deploy.sh"]
 ```
 
 The test covers both apps; see [what it checks](../local/README.md#test).

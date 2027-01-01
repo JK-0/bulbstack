@@ -179,7 +179,7 @@ aws s3api put-public-access-block --bucket $BUCKET --public-access-block-configu
 ### 2. Configure
 
 ```sh
-cd cloud
+cd aws-cloud
 cp envs/india.tfvars.example envs/india.tfvars
 cp envs/india.backend.hcl.example envs/india.backend.hcl
 ```

@@ -1,7 +1,7 @@
 # One machine
 
 Runs both apps, the database and the broker with Docker, on your own computer or
-on a single server. For AWS, see [`cloud/`](../cloud/README.md).
+on a single server. For AWS, see [`aws-cloud/`](../aws-cloud/README.md).
 
 - [Run it](#run-it)
 - [Test](#test)

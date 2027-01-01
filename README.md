@@ -53,7 +53,7 @@ A customer can only add a bulb that is ready to sell. Staff can block a bulb at 
 | [`factory-app/`](factory-app) | Web app and API for the manufacturer's staff |
 | [`common/`](common) | What both apps share: database, email, security |
 | [`local/`](local) | Runs everything on one machine, with a virtual bulb and the tests |
-| [`cloud/`](cloud) | Terraform to run both apps on AWS |
+| [`aws-cloud/`](aws-cloud) | Terraform to run both apps on AWS |
 | [`firmware/`](firmware) | ESP32-C3 firmware in C (ESP-IDF) |
 
 | Guide | Read it to |
@@ -61,7 +61,7 @@ A customer can only add a bulb that is ready to sell. Staff can block a bulb at 
 | [Customer app](customer-app/README.md) | Understand and change accounts and bulb control |
 | [Factory app](factory-app/README.md) | Register, test, release and block bulbs |
 | [One machine](local/README.md) | Run it on your computer or a single server |
-| [AWS](cloud/README.md) | Deploy and operate it on AWS, and add regions |
+| [AWS](aws-cloud/README.md) | Deploy and operate it on AWS, and add regions |
 | [Firmware](docs/FIRMWARE.md) | Build, flash, secure and update the bulb |
 | [Hardware](docs/HARDWARE.md) | Brief a manufacturer |
 | [Launch](docs/LAUNCH.md) | Plan certification and the move from India to other markets |
