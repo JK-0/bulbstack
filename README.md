@@ -58,6 +58,7 @@ A customer can only add a bulb that is ready to sell. Staff can block a bulb at 
 | [`common/`](common) | What both apps share: database, email, security |
 | [`local/`](local) | Runs everything on one machine, with a virtual bulb and the tests |
 | [`aws-cloud/`](aws-cloud) | Terraform to run both apps on AWS |
+| [`factory-upload/`](factory-upload) | Tool that puts the firmware and an identity on each bulb in production |
 | [`firmware/`](firmware) | ESP32-C3 firmware in C (ESP-IDF) |
 | [`hardware/`](hardware) | Specification for the manufacturer, and a small LED board for development |
 
@@ -65,6 +66,7 @@ A customer can only add a bulb that is ready to sell. Staff can block a bulb at 
 |---|---|
 | [Customer app](customer-app/README.md) | Understand and change accounts and bulb control |
 | [Factory app](factory-app/README.md) | Register, test, release and block bulbs |
+| [Factory upload tool](factory-upload/README.md) | Upload to a whole batch of boards, and print their labels |
 | [One machine](local/README.md) | Run it on your computer or a single server |
 | [AWS](aws-cloud/README.md) | Deploy and operate it on AWS, and add regions |
 | [Firmware](firmware/README.md) | Choose a board, upload the code, register the board and connect it |
@@ -119,8 +121,9 @@ An ESP32-C3 board and a USB cable are enough. The
 |---|---|
 | Customer app: accounts, email confirmation, control, HTTPS | Works; tested end to end with virtual bulbs. Not yet run on a public server |
 | Factory app: staff sign-in, batches, labels, release, blocking | Works; tested end to end with virtual bulbs. Not yet used on a production line |
+| Factory upload tool | Works with emulated boards. **Not yet tried with a real board** |
 | AWS infrastructure | Passes its tests. **Not yet deployed to a real AWS account** |
-| Firmware | Registers, connects and obeys commands in a chip emulator. **Wi-Fi, Bluetooth and LEDs not yet tried on a real chip** |
+| Firmware | Registers, connects by wire and obeys commands in a chip emulator. **Wi-Fi, Bluetooth and LEDs have never run yet** |
 | Mains hardware | Specification only. No design, prototype or safety test |
 | Certification | Not started |
 | Alexa, Google Home, Apple Home, Matter | Not built |

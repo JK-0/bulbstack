@@ -178,7 +178,8 @@ flowchart TB
 | RESET, BOOT | Hold BOOT low, pulse RESET low, and the chip accepts an upload |
 
 - Upload **before the mains part is connected**. Never connect a computer to a bulb on mains.
-- Upload addresses and commands are in the [firmware guide](../firmware/README.md#factory-production).
+- Our [upload tool](../factory-upload/README.md) does this step: it gives each board an unused
+  identity, checks it, and shows the matching label. It needs the RESET and BOOT pads.
 - The ZIP holds private keys. Keep it on one computer, limit who can open it, and delete it
   when the batch is finished. Report any loss to us at once.
 - Use each identity once. If a board is scrapped, its identity is scrapped too.

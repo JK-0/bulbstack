@@ -24,3 +24,8 @@ firmware/sdkconfig
 firmware/sdkconfig.old
 __pycache__/
 .venv/
+
+# Written by factory-upload/
+batch-*-results.csv
+batch-*-label.html
+*.zip.lock

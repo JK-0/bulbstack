@@ -25,14 +25,13 @@ README = """Batch {batch}: {count} x {model}
 KEEP THIS FILE SECRET. It holds the private keys of these bulbs, and it can't
 be downloaded again. Delete every copy once the bulbs are flashed.
 
-1. Flash the firmware (see firmware/README.md).
-2. Flash each bulb with its own identity:
-       esptool.py --chip esp32c3 write_flash 0x16000 BULB-ID/nvs.bin
-3. Print labels.html and stick each label on the right bulb.
-4. Connect each bulb to the test Wi-Fi with the setup code on its label.
+1. Upload to each board with the tool in factory-upload/:
+       python upload.py batch-{batch}.zip merged-binary.bin
+2. Attach the label it shows to the same board. All labels are in labels.html.
+3. Connect each bulb to the test Wi-Fi with the setup code on its label.
    The factory page then shows it as tested.
-5. Switch the bulb off and on five times quickly, so it forgets the test Wi-Fi.
-6. Mark the bulbs as ready to sell on the factory page.
+4. Switch the bulb off and on five times quickly, so it forgets the test Wi-Fi.
+5. Mark the bulbs as ready to sell on the factory page.
 """
 
 LABELS = """<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Labels</title>

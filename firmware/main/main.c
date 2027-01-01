@@ -125,6 +125,8 @@ void app_main(void)
     static identity_t me;
     bool setup = false;
     if (load_identity(&me)) {
+        // A warning, so that production builds print it too: factory-upload/ waits for this line.
+        ESP_LOGW(TAG, "I am %s, firmware %s", me.id, esp_app_get_description()->version);
         setup = wifi_start(me.id, me.setup_code);
         if (!setup && cycles >= RESET_CYCLES) {
             ESP_LOGW(TAG, "Wi-Fi reset requested");

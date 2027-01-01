@@ -22,8 +22,8 @@ Reference: [when something is wrong](#when-something-is-wrong) ·
 > connect a computer to anything wired to 230V. It can kill you.
 
 > The firmware has run in Espressif's chip emulator, where it loaded an identity
-> from the factory app, connected securely and obeyed the customer app. Wi-Fi,
-> Bluetooth and the LEDs **have not been tried on a real board yet**.
+> from the factory app, connected securely over a wired network and obeyed the customer
+> app. The emulator has no radio, so **Wi-Fi, Bluetooth and the LEDs have never run yet**.
 
 ## 1. Get the hardware
 
@@ -214,6 +214,7 @@ idf.py monitor
 You should see your bulb's ID:
 
 ```
+W (590) bulb: I am b-0123456789ab, firmware 1.0.0
 I (15849) wifi: Waiting for Wi-Fi setup over Bluetooth as b-0123456789ab
 ```
 
@@ -357,8 +358,8 @@ A bare module has no USB socket. The manufacturer uploads through test pads,
 | EN | Reset |
 | GPIO 9 | Low while resetting, to start upload mode. GPIO 8 must be high |
 
-For each bulb: upload the firmware, upload **its own** `nvs.bin`, attach **its
-own** label, and connect it to the test Wi-Fi. Then follow
+The [factory upload tool](../factory-upload/README.md) uploads the firmware and **its own**
+identity to each board, and shows the label that belongs to it. Then follow
 [Make a batch of bulbs](../factory-app/README.md#make-a-batch-of-bulbs). Agree the
 details with your manufacturer, together with the security settings below.
 
@@ -383,8 +384,8 @@ your manufacturer:
 - Create the signing key, keep it offline with a backup, and sign the bootloader
   and app. **If you lose the key you can never update those bulbs again.**
 - Encrypt each bulb's identity partition and its `nvs_keys` partition.
-- Automate flashing and locking on the production line. The factory app creates
-  and tracks the identities, but does not flash bulbs.
+- Add these steps to the [factory upload tool](../factory-upload/README.md), which
+  uploads only ordinary firmware for now.
 
 ## Release an update
 

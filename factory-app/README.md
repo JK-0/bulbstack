@@ -115,12 +115,8 @@ sequenceDiagram
    > downloaded again. If you lose it, register a new batch. Delete every copy
    > once the bulbs are flashed.
 
-2. Flash the [firmware](../firmware/README.md), then each bulb's own identity:
-
-   ```sh
-   esptool.py --chip esp32c3 write_flash 0x16000 b-0123456789ab/nvs.bin
-   ```
-
+2. Upload the firmware and an identity to each board with the
+   [upload tool](../factory-upload/README.md). It also shows each label to print.
 3. Stick the matching label on each bulb. A wrong label means that the customer can't add the bulb.
 4. Connect each bulb to the factory's test Wi-Fi, with the setup code on its
    label. The page then counts it as tested. This proves that its radio, identity
