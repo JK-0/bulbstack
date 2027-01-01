@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 470" role="img" aria-labelledby="t d">
+<title id="t">Wiring diagram</title>
+<desc id="d">ESP32 VIN goes to LED strip 5V. ESP32 GND goes to strip GND. ESP32 GPIO 13 goes through a 330 ohm resistor to strip DIN. A 1000 microfarad capacitor sits between 5V and GND, negative leg on GND.</desc>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#222;font-size:15px}.h{font-size:19px;font-weight:bold}.p{font-weight:bold}.s{font-size:13px;fill:#555}.w{fill:none;stroke-width:5}</style>
+<rect width="940" height="470" fill="#fff"/>
+<text x="30" y="38" class="h">Wiring: ESP32 to WS2812B strip</text>
+<rect x="40" y="90" width="230" height="290" rx="12" fill="#dfeaf5" stroke="#34536f" stroke-width="2"/>
+<text x="62" y="122" class="h">ESP32 DevKit</text>
+<rect x="66" y="170" width="92" height="110" rx="6" fill="#b9c4ce" stroke="#555"/><text x="112" y="230" text-anchor="middle">ESP32</text>
+<rect x="86" y="362" width="54" height="30" rx="4" fill="#999" stroke="#444"/><text x="113" y="412" text-anchor="middle" class="s">USB to 5V, 1A or more</text>
+<path class="w" stroke="#d33" d="M270 160H590"/><path class="w" stroke="#222" d="M270 245H590"/>
+<path class="w" stroke="#2a9d4a" d="M270 330H405M485 330H590"/>
+<text x="285" y="148" class="s">5V (red)</text><text x="285" y="233" class="s">GND (black)</text><text x="285" y="318" class="s">Data (green)</text>
+<path d="M445 160V195M445 210V245" stroke="#555" stroke-width="3"/><circle cx="445" cy="160" r="6" fill="#d33"/><circle cx="445" cy="245" r="6" fill="#222"/>
+<path d="M423 195H467M423 210H467" stroke="#225" stroke-width="5"/><text x="402" y="196" class="p">+</text><text x="404" y="222" class="p">-</text>
+<text x="476" y="199">1000 uF</text><text x="476" y="216" class="s">capacitor</text>
+<rect x="405" y="317" width="80" height="26" rx="6" fill="#e8d3a8" stroke="#765"/><text x="445" y="335" text-anchor="middle">330 ohm</text><text x="445" y="362" text-anchor="middle" class="s">resistor</text>
+<rect x="590" y="90" width="320" height="290" rx="12" fill="#f4f4f4" stroke="#555" stroke-width="2"/>
+<text x="612" y="122" class="h">WS2812B strip (8 LEDs)</text><rect x="612" y="272" width="28" height="28" rx="4" fill="#fff" stroke="#555"/><circle cx="626" cy="286" r="9" fill="#ff5a5a"/><rect x="648" y="272" width="28" height="28" rx="4" fill="#fff" stroke="#555"/><circle cx="662" cy="286" r="9" fill="#ff9f43"/><rect x="684" y="272" width="28" height="28" rx="4" fill="#fff" stroke="#555"/><circle cx="698" cy="286" r="9" fill="#ffd93d"/><rect x="720" y="272" width="28" height="28" rx="4" fill="#fff" stroke="#555"/><circle cx="734" cy="286" r="9" fill="#6bcb77"/><rect x="756" y="272" width="28" height="28" rx="4" fill="#fff" stroke="#555"/><circle cx="770" cy="286" r="9" fill="#4dd0c8"/><rect x="792" y="272" width="28" height="28" rx="4" fill="#fff" stroke="#555"/><circle cx="806" cy="286" r="9" fill="#4d96ff"/><rect x="828" y="272" width="28" height="28" rx="4" fill="#fff" stroke="#555"/><circle cx="842" cy="286" r="9" fill="#8e7bff"/><rect x="864" y="272" width="28" height="28" rx="4" fill="#fff" stroke="#555"/><circle cx="878" cy="286" r="9" fill="#e56bd6"/>
+<path d="M690 345H860" stroke="#555" stroke-width="2"/><path d="M860 339L872 345L860 351Z" fill="#555"/><text x="690" y="367" class="s">data direction (DIN to DOUT)</text>
+<circle cx="270" cy="160" r="7" fill="#d33" stroke="#222"/><text x="256" y="165" text-anchor="end" class="p">VIN / 5V</text><circle cx="270" cy="245" r="7" fill="#222" stroke="#222"/><text x="256" y="250" text-anchor="end" class="p">GND</text><circle cx="270" cy="330" r="7" fill="#2a9d4a" stroke="#222"/><text x="256" y="335" text-anchor="end" class="p">GPIO 13 (D13)</text>
+<circle cx="590" cy="160" r="7" fill="#d33" stroke="#222"/><text x="604" y="165" text-anchor="start" class="p">5V</text><circle cx="590" cy="245" r="7" fill="#222" stroke="#222"/><text x="604" y="250" text-anchor="start" class="p">GND</text><circle cx="590" cy="330" r="7" fill="#2a9d4a" stroke="#222"/><text x="604" y="335" text-anchor="start" class="p">DIN</text>
+<text x="30" y="450" class="s">Pin positions vary between boards. Follow the labels printed on your board, not the positions in this drawing.</text>
+</svg>
