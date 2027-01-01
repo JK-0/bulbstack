@@ -10,8 +10,9 @@
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2a9d4b)](CONTRIBUTING.md)
 [![Sponsor](https://img.shields.io/badge/%E2%99%A5-Sponsor-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/JK-0)
 
-**An open-source Wi-Fi smart bulb, from the ESP32-C3 chip to the cloud.** Firmware, control board, customer app,
-factory app and AWS infrastructure, designed to launch in India first and then in other countries.
+**An open-source starter kit for launching your own smart light brand.** ESP32-C3 firmware, control board PCB,
+customer and factory apps, secure device setup and AWS cloud, planned for India first and then other countries.
+It is a prototype, not a certified product.
 
 **[Project manual](docs/MANUAL.md)**: setup, workflows, diagrams and every setting ·
 **[Try it without hardware](#try-it-without-hardware)** · **[Status](#what-is-done-and-what-is-not)**

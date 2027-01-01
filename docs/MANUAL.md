@@ -39,7 +39,7 @@ Each part also has its own detailed guide, linked where you need it.
 
 ## 1. What this project is
 
-BulbStack is a colour smart bulb with everything around it: the program in the bulb, its control
+BulbStack is a starter kit for launching your own smart light brand. It is a colour smart bulb with everything around it: the program in the bulb, its control
 board, the web app its owner uses, the web app the factory uses, and the cloud behind them.
 You run the cloud yourself, so no other company holds the customers' data.
 
