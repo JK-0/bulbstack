@@ -1,0 +1,9 @@
+# Name,   Type, SubType,  Offset,   Size,     Flags
+# The table sits at 0xc000 to leave room for the larger secure bootloader.
+nvs,      data, nvs,      0xd000,   0x6000
+otadata,  data, ota,      0x13000,  0x2000
+phy_init, data, phy,      0x15000,  0x1000
+factory,  data, nvs,      0x16000,  0x6000
+nvs_keys, data, nvs_keys, 0x1c000,  0x1000,   encrypted
+ota_0,    app,  ota_0,    0x20000,  0x1e0000
+ota_1,    app,  ota_1,    0x200000, 0x1e0000

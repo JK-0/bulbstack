@@ -1,0 +1,9 @@
+# The cloud API can talk to every bulb.
+user api
+topic readwrite bulbs/#
+
+# A bulb can only use its own topics. %u is the name in its certificate.
+pattern read bulbs/%u/cmd
+pattern read bulbs/%u/ota
+pattern write bulbs/%u/state
+pattern write bulbs/%u/online

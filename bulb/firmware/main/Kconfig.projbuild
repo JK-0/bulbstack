@@ -1,0 +1,17 @@
+menu "Smart bulb"
+    config BULB_PIN_RED
+        int "Red GPIO"
+        default 4
+    config BULB_PIN_GREEN
+        int "Green GPIO"
+        default 5
+    config BULB_PIN_BLUE
+        int "Blue GPIO"
+        default 6
+    config BULB_PIN_COOL
+        int "Cool white GPIO"
+        default 7
+    config BULB_PIN_WARM
+        int "Warm white GPIO"
+        default 10
+endmenu

@@ -1,0 +1,9 @@
+# Extra settings for bulbs you sell. Read docs/FIRMWARE.md first:
+# these burn permanent fuses, and a lost signing key means no more updates.
+CONFIG_SECURE_BOOT=y
+CONFIG_SECURE_BOOT_V2_ENABLED=y
+CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=n
+CONFIG_SECURE_FLASH_ENC_ENABLED=y
+CONFIG_SECURE_FLASH_ENCRYPTION_MODE_RELEASE=y
+CONFIG_NVS_ENCRYPTION=y
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y

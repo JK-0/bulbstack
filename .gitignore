@@ -6,3 +6,15 @@ state.json
 state.json.tmp
 .venv/
 __pycache__/
+
+# Bulb product: keys, device identities, local settings and build output
+bulb/factory/out/
+bulb/cloud/certs/
+bulb/cloud/data/
+bulb/cloud/.env
+bulb/firmware/build/
+bulb/firmware/managed_components/
+bulb/firmware/sdkconfig
+bulb/firmware/sdkconfig.old
+*.pem
+*.key

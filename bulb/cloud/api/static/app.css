@@ -1,0 +1,18 @@
+:root { color-scheme: light dark; }
+[hidden] { display: none !important; }
+body { font: 16px system-ui, sans-serif; max-width: 420px; margin: 0 auto; padding: 24px 16px; }
+h1 { font-size: 1.4rem; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; }
+label { display: block; margin: 14px 0; }
+input { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; font: inherit; padding: 8px; }
+input[type=range] { padding: 0; }
+input[type=color] { height: 44px; padding: 2px; }
+button { font: inherit; padding: 10px 14px; border: 1px solid #8888; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+.row { display: flex; gap: 8px; }
+.row button { flex: 1; }
+section, details { border: 1px solid #8886; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+fieldset { border: 0; padding: 0; margin: 0 0 8px; }
+fieldset:disabled { opacity: .45; }
+.power { width: 100%; }
+.power[aria-pressed=true] { background: #ffb95e; color: #111; }
+.remove { font-size: .85rem; }

@@ -55,6 +55,13 @@ supports 24-bit colour.
 | [Setup](docs/SETUP.md) | Flashing, Wi-Fi settings, installing, troubleshooting |
 | [Design](docs/DESIGN.md) | Code structure, diagrams, HTTP API, design choices |
 
+## Product version: 230V smart bulb with a cloud
+
+The [`bulb/`](bulb/README.md) folder takes this further: ESP32-C3 firmware in C,
+a cloud with accounts, a factory tool, a hardware specification and a launch
+plan for India and beyond. You can try it with a virtual bulb. It is not a
+finished or certified product.
+
 ## Security
 
 There is no login, so anyone on your Wi-Fi can control the light. Do not
