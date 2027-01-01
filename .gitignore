@@ -1,0 +1,7 @@
+# Holds your Wi-Fi password
+config.py
+secrets*
+.env*
+state.json
+state.json.tmp
+__pycache__/
