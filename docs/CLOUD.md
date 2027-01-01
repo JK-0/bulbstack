@@ -65,7 +65,7 @@ docker compose restart broker
 1. Get a Linux server with Docker in the region you are serving, for example
    Mumbai for India, and two DNS names, such as `app.in.example.com` and
    `mqtt.in.example.com`.
-2. Copy this folder to it and run `./setup.sh mqtt.in.example.com`.
+2. Clone this repository on it, then run `./setup.sh mqtt.in.example.com` in `cloud/`.
 3. Add to `cloud/.env`:
 
    ```
