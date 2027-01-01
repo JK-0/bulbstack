@@ -1,0 +1,6 @@
+# Only these go into the image, so keys and .env never can.
+*
+!app
+!manage.py
+!requirements.txt
+**/__pycache__

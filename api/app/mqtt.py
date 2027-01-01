@@ -1,7 +1,9 @@
 """Connection to the broker. Bulbs report their state; the API sends commands."""
 import json
 import logging
+import tempfile
 import uuid
+from pathlib import Path
 
 import paho.mqtt.client as paho
 from psycopg.types.json import Jsonb
@@ -14,8 +16,16 @@ log = logging.getLogger("uvicorn.error")
 
 def make_client():
     client = paho.Client(paho.CallbackAPIVersion.VERSION2, client_id="api-" + uuid.uuid4().hex)
-    certs = settings.cert_dir
-    client.tls_set(certs + "/ca.pem", certs + "/api.pem", certs + "/api.key")
+    if settings.mqtt_key:
+        # The TLS library only reads files, so put them where only this process can look.
+        with tempfile.TemporaryDirectory() as folder:
+            cert, key = Path(folder, "cert"), Path(folder, "key")
+            cert.write_text(settings.mqtt_cert)
+            key.write_text(settings.mqtt_key)
+            client.tls_set(certfile=str(cert), keyfile=str(key))
+    else:
+        certs = settings.cert_dir
+        client.tls_set(certs + "/ca.pem", certs + "/api.pem", certs + "/api.key")
     return client
 
 

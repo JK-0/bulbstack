@@ -10,11 +10,17 @@ import json
 import re
 import sys
 
+import boto3
+
 from app import db, mqtt
 
 
-def import_devices():
-    rows = [(r["id"], bytes.fromhex(r["claim_hash"])) for r in csv.DictReader(sys.stdin)]
+def import_devices(source):
+    lines = sys.stdin
+    if source:
+        bucket, _, key = source.removeprefix("s3://").partition("/")
+        lines = boto3.client("s3").get_object(Bucket=bucket, Key=key)["Body"].read().decode().splitlines()
+    rows = [(r["id"], bytes.fromhex(r["claim_hash"])) for r in csv.DictReader(lines)]
     with db.pool.connection() as c:
         before = c.execute("SELECT count(*) AS n FROM devices").fetchone()["n"]
         c.cursor().executemany("INSERT INTO devices (id, claim_hash) VALUES (%s, %s) ON CONFLICT DO NOTHING", rows)
@@ -48,7 +54,8 @@ def ota(version, url, percent, device):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("import", help="register bulbs made by factory.py")
+    p = commands.add_parser("import", help="register bulbs made by factory.py")
+    p.add_argument("source", nargs="?", help="s3://bucket/devices.csv; reads standard input if left out")
     p = commands.add_parser("ota", help="offer a firmware update")
     p.add_argument("version")
     p.add_argument("url")
@@ -62,7 +69,7 @@ if __name__ == "__main__":
     db.start()
     try:
         if args.command == "import":
-            import_devices()
+            import_devices(args.source)
         elif not ota(args.version, args.url, args.percent, args.device):
             sys.exit("Some offers were not sent. Run the command again.")
     finally:

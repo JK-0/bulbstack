@@ -1,4 +1,4 @@
-"""Smart bulb cloud API."""
+"""Smart bulb API."""
 import json
 import logging
 import time
@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import db, mqtt
 from .routers import account, devices
+from .settings import settings
 
 log = logging.getLogger("uvicorn.error")
 STATIC = Path(__file__).with_name("static")
@@ -44,6 +45,8 @@ async def log_and_protect(request: Request, call_next):
     response.headers["X-Request-ID"] = request_id
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
+    if settings.public_url.startswith("https://"):
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
     if request.url.path.startswith("/v1/"):
         response.headers["Cache-Control"] = "no-store"
     elif request.url.path == "/":

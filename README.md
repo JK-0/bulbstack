@@ -12,26 +12,27 @@ certified product: see [what is done, and what is not](#what-is-done-and-what-is
 
 ```mermaid
 flowchart LR
-    phone["Phone browser"] -->|HTTPS| proxy
-    subgraph cloud["Cloud, one per region"]
-        proxy["Caddy HTTPS proxy"] --> api["FastAPI API and web app"]
-        api <--> db[("PostgreSQL")]
-        api <-->|"MQTT over TLS"| broker["Mosquitto broker"]
-    end
+    phone["Phone browser"] -->|HTTPS| api["API and web app (FastAPI)"]
+    api <--> db[("PostgreSQL")]
+    api <-->|"MQTT over TLS"| broker["MQTT broker"]
     broker <-->|"MQTT over TLS, one certificate per bulb"| bulb["Bulb: ESP32-C3"]
     factory["Factory tool"] -.->|"identity and claim code"| bulb
     factory -.->|"bulb list"| db
 ```
 
+The API runs on one machine with Docker, or on AWS with Terraform.
+
 | Folder | What it is |
 |---|---|
 | [`firmware/`](firmware) | ESP32-C3 firmware in C (ESP-IDF) |
-| [`cloud/`](cloud) | Broker, FastAPI API, database and web app, run with Docker Compose |
+| [`api/`](api) | FastAPI backend and web app, with everything to run it on one machine |
+| [`cloud/`](cloud) | Terraform to run the API on AWS |
 | [`factory/`](factory) | Creates each bulb's identity, plus a virtual bulb for testing |
 
 | Guide | Read it to |
 |---|---|
-| [Cloud](docs/CLOUD.md) | Run, deploy and operate the cloud |
+| [API](api/README.md) | Understand, run and change the backend |
+| [AWS](cloud/README.md) | Deploy and operate it on AWS, and add regions |
 | [Firmware](docs/FIRMWARE.md) | Build, flash, secure and update the bulb |
 | [Hardware](docs/HARDWARE.md) | Brief a manufacturer |
 | [Launch](docs/LAUNCH.md) | Plan certification and the move from India to other markets |
@@ -42,7 +43,7 @@ Needs Linux with Docker.
 
 ```sh
 git clone https://github.com/JK-0/esp32-smart-bulb.git
-cd esp32-smart-bulb/cloud
+cd esp32-smart-bulb/api
 ./setup.sh
 docker compose up -d
 ./tool.sh ../factory/factory.py make --host localhost
@@ -71,7 +72,8 @@ Then sign in, and add the bulb with its ID and claim code.
 
 | Area | Status |
 |---|---|
-| Cloud: accounts, email confirmation, password reset, control, HTTPS | Works; tested end to end with virtual bulbs. Not yet run on a public server |
+| API: accounts, email confirmation, password reset, control, HTTPS | Works; tested end to end with virtual bulbs. Not yet run on a public server |
+| AWS infrastructure | Passes its tests. **Not yet deployed to a real AWS account** |
 | Firmware | Compiles; light logic tested on a PC. **Not yet run on a real chip** |
 | Mains hardware | Specification only. No design, prototype or safety test |
 | Certification | Not started |

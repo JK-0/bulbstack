@@ -1,0 +1,12 @@
+# Copy to india.tfvars and edit. One file per region you sell in.
+name        = "bulb-in"
+region      = "ap-south-1"
+zone        = "example.com"
+app_host    = "app.in.example.com"
+mqtt_host   = "mqtt.in.example.com"
+alarm_email = "ops@example.com"
+
+# Cheaper settings for a trial:
+# db_multi_az         = false
+# api_min_tasks       = 1
+# deletion_protection = false

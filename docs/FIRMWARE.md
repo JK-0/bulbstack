@@ -97,7 +97,7 @@ your manufacturer:
 3. Offer it to one test bulb, then a few percent, then everyone:
 
    ```sh
-   cd ../cloud
+   cd ../api
    docker compose exec api python manage.py ota 1.1.0 https://files.example.com/bulb-1.1.0.bin --device b-TEST-ID
    docker compose exec api python manage.py ota 1.1.0 https://files.example.com/bulb-1.1.0.bin --percent 5
    docker compose exec api python manage.py ota 1.1.0 https://files.example.com/bulb-1.1.0.bin --percent 100

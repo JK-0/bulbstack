@@ -23,7 +23,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
 OUT = Path(__file__).resolve().parent / "out"
-CERTS = Path(__file__).resolve().parent.parent / "cloud" / "certs"
+CERTS = Path(__file__).resolve().parent.parent / "api" / "certs"
 YEAR = timedelta(days=365)
 NOW = datetime.now(timezone.utc) - timedelta(hours=1)
 
@@ -104,8 +104,10 @@ def init(host):
     print("Certificates created for", host)
 
 
-def make(count, host):
+def make(count, host, server_ca):
     ca_key, ca = load_ca()
+    # What the bulb uses to check the broker. On AWS that is Amazon's CA, not ours.
+    trusted = Path(server_ca).read_bytes() if server_ca else pem(ca)
     table = OUT / "devices.csv"
     is_new = not table.exists()
     with open(table, "a", newline="") as f:
@@ -119,7 +121,7 @@ def make(count, host):
             setup_code = secrets.token_hex(4)
             key, cert = issue(ca_key, ca, device, ExtendedKeyUsageOID.CLIENT_AUTH, 20)
             folder = OUT / device
-            for file, data in (("device.key", pem(key)), ("device.pem", pem(cert)), ("ca.pem", pem(ca))):
+            for file, data in (("device.key", pem(key)), ("device.pem", pem(cert)), ("ca.pem", trusted)):
                 write(folder / file, data)
             write(folder / "label.txt", f"ID: {device}\nClaim code: {claim}\nWi-Fi setup code: {setup_code}\n".encode())
             write(folder / "nvs.csv", "\n".join([
@@ -153,6 +155,7 @@ if __name__ == "__main__":
         p.add_argument("--host", required=True, help="public name of the MQTT broker")
         if command == "make":
             p.add_argument("--count", type=int, default=1)
+            p.add_argument("--server-ca", help="CA file of the broker, if it is not our own")
     commands.add_parser("revoke").add_argument("device")
     args = vars(parser.parse_args())
     {"init": init, "make": make, "revoke": revoke}[args.pop("command")](**args)

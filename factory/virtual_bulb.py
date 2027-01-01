@@ -41,5 +41,6 @@ client.tls_set(str(folder / "ca.pem"), str(folder / "device.pem"), str(folder / 
 client.will_set(topic + "online", "0", qos=1, retain=True)
 client.on_connect = on_connect
 client.on_message = on_message
-client.connect(args.host, args.port, keepalive=30)
-client.loop_forever()
+client.connect_async(args.host, args.port, keepalive=30)
+# AWS drops the very first connection while it registers the bulb, so keep trying.
+client.loop_forever(retry_first_connection=True)

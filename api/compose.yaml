@@ -1,3 +1,5 @@
+name: smart-bulb
+
 # Run setup.sh first. It creates .env, the certificates and the data folders.
 services:
   db:
@@ -25,7 +27,7 @@ services:
     restart: unless-stopped
 
   api:
-    build: ./api
+    build: .
     user: "${HOST_UID}:${HOST_GID}"
     environment:
       DATABASE_URL: postgresql://bulb:${DB_PASSWORD}@db/bulb

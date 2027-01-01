@@ -1,5 +1,5 @@
 #!/bin/sh
-# Prepares a cloud server. Usage: ./setup.sh [public hostname of the broker]
+# Prepares a server. Usage: ./setup.sh [public hostname of the broker]
 set -eu
 cd "$(dirname "$0")"
 umask 077

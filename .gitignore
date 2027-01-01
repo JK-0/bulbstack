@@ -1,9 +1,18 @@
 # Keys, bulb identities and local settings
 factory/out/
-cloud/certs/
-cloud/data/
+api/certs/
+api/data/
+
+# Terraform
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+*.backend.hcl
+!*.example
 .env*
 secrets*
+!cloud/secrets.tf
 *.pem
 *.key
 

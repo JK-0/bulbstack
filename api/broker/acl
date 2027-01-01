@@ -1,4 +1,4 @@
-# The cloud API can talk to every bulb.
+# The API can talk to every bulb.
 user api
 topic readwrite bulbs/#
 

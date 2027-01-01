@@ -8,9 +8,15 @@ class Settings(BaseSettings):
     mqtt_host: str = "broker"
     mqtt_port: int = 8884
     cert_dir: str = "/certs"
+    # Used instead of cert_dir when set, for example from AWS Secrets Manager.
+    # The broker is then checked against public certificate authorities.
+    mqtt_cert: str = ""
+    mqtt_key: str = ""
     public_url: str = "http://localhost:8081"
 
-    # Without an SMTP server, emails are written to the log. For development only.
+    # Amazon SES region. Used instead of SMTP when set.
+    ses_region: str = ""
+    # Without SES or an SMTP server, emails are written to the log. For development only.
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""
@@ -20,8 +26,8 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def check(self):
         self.public_url = self.public_url.rstrip("/")
-        if self.public_url.startswith("https://") and not self.smtp_host:
-            raise ValueError("Set SMTP_HOST: a public server must not write sign-in links to its log")
+        if self.public_url.startswith("https://") and not (self.smtp_host or self.ses_region):
+            raise ValueError("Set SMTP_HOST or SES_REGION: a public server must not write sign-in links to its log")
         return self
 
 

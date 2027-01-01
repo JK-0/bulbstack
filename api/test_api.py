@@ -234,4 +234,4 @@ assert call("GET", "/", base=HTTPS)[1].startswith(b"<!DOCTYPE html>")
 assert call("GET", "/v1/nope")[0] == 404 and call("GET", "/../manage.py")[0] == 404
 requests = [line for line in LOG.read_text().splitlines() if '"ms":' in line]
 assert len(requests) > 50 and not any("@" in line or "192.0.2" in line for line in requests)
-print("All cloud tests passed")
+print("All API tests passed")
