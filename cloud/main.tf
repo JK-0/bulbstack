@@ -11,6 +11,11 @@ data "aws_availability_zones" "available" {
 locals {
   account  = data.aws_caller_identity.current.account_id
   zones    = slice(data.aws_availability_zones.available.names, 0, 2)
-  api_port = 8000
-  iot_arn  = "arn:aws:iot:${var.region}:${local.account}"
+  app_port = 8000
+  apps     = toset(["customer", "factory"])
+  app_hosts = {
+    customer = var.customer_host
+    factory  = var.factory_host
+  }
+  iot_arn = "arn:aws:iot:${var.region}:${local.account}"
 }

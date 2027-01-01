@@ -1,0 +1,8 @@
+# Gets and renews the HTTPS certificates by itself.
+{$CUSTOMER_DOMAIN} {
+	reverse_proxy customer:8000
+}
+
+{$FACTORY_DOMAIN} {
+	reverse_proxy factory:8000
+}

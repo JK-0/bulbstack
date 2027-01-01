@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bulb factory</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><h1>Bulb factory</h1><button id="signout" hidden>Sign out</button></header>
+<p id="status" role="status"></p>
+
+<form id="signin" class="narrow" hidden>
+  <label>Email <input name="email" type="email" autocomplete="username" required></label>
+  <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <label>Code from your authenticator app <input name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>
+  <button>Sign in</button>
+</form>
+
+<form id="join" class="narrow" hidden>
+  <h2>Set up your account</h2>
+  <p>For <strong id="join-email"></strong></p>
+  <p>1. Scan this with an authenticator app, or type in the key.</p>
+  <div id="qr"></div>
+  <code id="secret"></code>
+  <label>2. New password (at least 12 characters)
+    <input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+  <label>3. Code shown in the app <input name="code" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" required></label>
+  <button>Finish</button>
+</form>
+
+<main id="home" hidden>
+  <section>
+    <h2>Register new bulbs</h2>
+    <form id="register" class="row">
+      <label>Model <input name="model" placeholder="B22 9W Colour" maxlength="40" pattern="[A-Za-z0-9 ._\-]+" required></label>
+      <label>How many <input name="count" type="number" min="1" max="200" value="10" required></label>
+      <button>Register and download</button>
+    </form>
+    <p class="hint">The ZIP file holds the bulbs' private keys and labels. It can be downloaded only once, so keep it safe.</p>
+  </section>
+  <section>
+    <h2>Batches</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Batch</th><th>Model</th><th>Made</th><th>Bulbs</th><th>Tested</th><th>Ready to sell</th><th>With customers</th><th>Blocked</th><th></th></tr></thead>
+      <tbody id="batches"></tbody>
+    </table></div>
+    <p id="empty" class="hint" hidden>No batches yet. Register your first bulbs above.</p>
+  </section>
+  <section id="detail" hidden>
+    <h2 id="detail-title"></h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Bulb</th><th>Status</th><th>Online</th><th>Firmware</th><th></th></tr></thead>
+      <tbody id="bulbs"></tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>Find a bulb</h2>
+    <form id="find" class="row"><label>Bulb ID <input name="id" placeholder="b-0123456789ab" required></label><button>Find</button></form>
+  </section>
+  <details id="people"><summary>Staff</summary>
+    <ul id="staff"></ul>
+    <form id="invite" class="row"><label>Email <input name="email" type="email" required></label><button>Invite or reset</button></form>
+  </details>
+  <details id="history"><summary>History</summary>
+    <div class="scroll"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th></th></tr></thead><tbody id="audit"></tbody></table></div>
+  </details>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

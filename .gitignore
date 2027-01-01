@@ -1,7 +1,8 @@
 # Keys, bulb identities and local settings
-factory/out/
-api/certs/
-api/data/
+local/certs/
+local/data/
+batch-*/
+batch-*.zip
 
 # Terraform
 .terraform/

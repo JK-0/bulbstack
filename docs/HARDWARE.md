@@ -54,7 +54,7 @@ The firmware limits heat using the chip's own temperature sensor. Its limits
 2. Which safety reports do you hold (IS 16102, IEC 62560, CB scheme), and for which exact model?
 3. Can your certification cover our brand, and who holds the certificate?
 4. What changes would need a new test? Ask about the module, antenna, driver and LEDs.
-5. Can you flash a unique identity per bulb, print its label, and keep the keys secret?
+5. Can you flash a unique identity per bulb, print its label, and keep the keys secret? Our [factory app](../factory-app/README.md#make-a-batch-of-bulbs) supplies these as a file per batch.
 6. What are the minimum order, tooling cost, sample cost and warranty terms?
 
 Starting from an existing certified bulb is usually quicker and safer than a new design.

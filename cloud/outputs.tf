@@ -1,44 +1,41 @@
-output "app_url" {
-  value = "https://${var.app_host}"
+output "customer_url" {
+  value = "https://${var.customer_host}"
 }
 
-output "mqtt_host" {
-  value = var.mqtt_host
-}
-
-output "region" {
-  value = var.region
-}
-
-output "repository" {
-  value = aws_ecr_repository.api.repository_url
-}
-
-output "api_key_secret" {
-  value = aws_secretsmanager_secret.api_key.arn
+output "factory_url" {
+  value = "https://${var.factory_host}"
 }
 
 output "firmware_bucket" {
-  value = aws_s3_bucket.main["firmware"].id
+  value = aws_s3_bucket.firmware.id
 }
 
 output "firmware_url" {
   value = "https://${aws_cloudfront_distribution.firmware.domain_name}"
 }
 
-output "ops_bucket" {
-  value = aws_s3_bucket.main["ops"].id
+# For deploy.sh and manage.sh
+
+output "name" {
+  value = var.name
 }
 
-output "log_group" {
-  value = aws_cloudwatch_log_group.api.name
+output "region" {
+  value = var.region
 }
 
-# For manage.sh
-output "task" {
-  value = {
-    cluster    = aws_ecs_cluster.main.name
-    definition = aws_ecs_task_definition.api.family
-    network    = "awsvpcConfiguration={subnets=[${join(",", aws_subnet.public[*].id)}],securityGroups=[${aws_security_group.api.id}],assignPublicIp=ENABLED}"
-  }
+output "repositories" {
+  value = { for app, r in aws_ecr_repository.app : app => r.repository_url }
+}
+
+output "api_key_secret" {
+  value = aws_secretsmanager_secret.api_key.arn
+}
+
+output "ca_key" {
+  value = aws_kms_key.ca.arn
+}
+
+output "network" {
+  value = "awsvpcConfiguration={subnets=[${join(",", aws_subnet.public[*].id)}],securityGroups=[${aws_security_group.app.id}],assignPublicIp=ENABLED}"
 }

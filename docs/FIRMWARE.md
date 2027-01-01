@@ -39,21 +39,19 @@ idf.py build
 idf.py flash
 ```
 
-Give the board an identity. `BULB` is a folder made by `factory.py`, whose
-`--host` must be the address the board can reach your broker at:
+Give the board an identity. Register a bulb on the
+[factory page](../factory-app/README.md#make-a-batch-of-bulbs) and unpack the ZIP
+file. The name given to `local/setup.sh` must be one the board can reach your
+broker at, not `localhost`, and `MQTT_BIND=0.0.0.0` must be in `local/.env`.
 
 ```sh
-cd ../factory/out/BULB
-python $IDF_PATH/components/nvs_flash/nvs_partition_generator/nvs_partition_gen.py \
-  generate nvs.csv nvs.bin 0x6000
-esptool.py write_flash 0x16000 nvs.bin
-cd ../../../firmware
+esptool.py --chip esp32c3 write_flash 0x16000 batch-1/b-YOUR-ID/nvs.bin
 idf.py monitor
 ```
 
 Then use Espressif's **ESP BLE Provisioning** phone app to send your Wi-Fi
 details. Choose the device with your bulb's ID, and enter the Wi-Fi setup code
-from `label.txt` when it asks for the proof of possession. In the app's
+from `labels.html` when it asks for the proof of possession. In the app's
 settings, clear the device name prefix, because these bulbs do not use `PROV_`.
 
 ## Tests
@@ -88,7 +86,8 @@ your manufacturer:
 - Create the signing key, keep it offline with a backup, and sign the bootloader
   and app. **If you lose the key you can never update those bulbs again.**
 - Encrypt each bulb's identity partition and its `nvs_keys` partition.
-- Write a factory script that flashes, locks and checks every bulb.
+- Automate flashing and locking on the production line. The factory app creates
+  and tracks the identities, but does not flash bulbs.
 
 ## Release an update
 
@@ -97,10 +96,12 @@ your manufacturer:
 3. Offer it to one test bulb, then a few percent, then everyone:
 
    ```sh
-   cd ../api
-   docker compose exec api python manage.py ota 1.1.0 https://files.example.com/bulb-1.1.0.bin --device b-TEST-ID
-   docker compose exec api python manage.py ota 1.1.0 https://files.example.com/bulb-1.1.0.bin --percent 5
-   docker compose exec api python manage.py ota 1.1.0 https://files.example.com/bulb-1.1.0.bin --percent 100
+   cd ../local
+   docker compose exec customer python manage.py ota 1.1.0 https://files.example.com/bulb-1.1.0.bin --device b-TEST-ID
+   docker compose exec customer python manage.py ota 1.1.0 https://files.example.com/bulb-1.1.0.bin --percent 5
+   docker compose exec customer python manage.py ota 1.1.0 https://files.example.com/bulb-1.1.0.bin --percent 100
    ```
+
+   On AWS, [`cloud/manage.sh`](../cloud/README.md#update-firmware) uploads and offers the file in one step.
 
 Each bulb reports its version in its state. Bulbs ignore offers that are not newer.

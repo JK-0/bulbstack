@@ -1,4 +1,4 @@
-# Two data centres. The API runs in public subnets but only accepts traffic from
+# Two data centres. The apps run in public subnets but only accept traffic from
 # the load balancer, which avoids paying for NAT gateways. The database is private.
 
 resource "aws_vpc" "main" {
@@ -58,43 +58,43 @@ resource "aws_vpc_security_group_ingress_rule" "alb" {
   to_port           = tonumber(each.key)
 }
 
-resource "aws_vpc_security_group_egress_rule" "alb_to_api" {
+resource "aws_vpc_security_group_egress_rule" "alb_to_app" {
   security_group_id            = aws_security_group.alb.id
-  referenced_security_group_id = aws_security_group.api.id
+  referenced_security_group_id = aws_security_group.app.id
   ip_protocol                  = "tcp"
-  from_port                    = local.api_port
-  to_port                      = local.api_port
+  from_port                    = local.app_port
+  to_port                      = local.app_port
 }
 
-resource "aws_security_group" "api" {
-  name        = "${var.name}-api"
-  description = "API tasks"
+resource "aws_security_group" "app" {
+  name        = "${var.name}-app"
+  description = "Customer and factory apps"
   vpc_id      = aws_vpc.main.id
 }
 
-resource "aws_vpc_security_group_ingress_rule" "api_from_alb" {
-  security_group_id            = aws_security_group.api.id
+resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
+  security_group_id            = aws_security_group.app.id
   referenced_security_group_id = aws_security_group.alb.id
   ip_protocol                  = "tcp"
-  from_port                    = local.api_port
-  to_port                      = local.api_port
+  from_port                    = local.app_port
+  to_port                      = local.app_port
 }
 
-resource "aws_vpc_security_group_egress_rule" "api_out" {
-  security_group_id = aws_security_group.api.id
+resource "aws_vpc_security_group_egress_rule" "app_out" {
+  security_group_id = aws_security_group.app.id
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "-1"
 }
 
 resource "aws_security_group" "db" {
   name        = "${var.name}-db"
-  description = "Database, reachable from API tasks only"
+  description = "Database, reachable from the apps only"
   vpc_id      = aws_vpc.main.id
 }
 
-resource "aws_vpc_security_group_ingress_rule" "db_from_api" {
+resource "aws_vpc_security_group_ingress_rule" "db_from_app" {
   security_group_id            = aws_security_group.db.id
-  referenced_security_group_id = aws_security_group.api.id
+  referenced_security_group_id = aws_security_group.app.id
   ip_protocol                  = "tcp"
   from_port                    = 5432
   to_port                      = 5432

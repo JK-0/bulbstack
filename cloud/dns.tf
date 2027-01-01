@@ -3,7 +3,7 @@ data "aws_route53_zone" "main" {
 }
 
 locals {
-  hosts = { app = var.app_host, mqtt = var.mqtt_host }
+  hosts = merge(local.app_hosts, { mqtt = var.mqtt_host })
 }
 
 resource "aws_acm_certificate" "main" {
@@ -32,9 +32,10 @@ resource "aws_acm_certificate_validation" "main" {
 }
 
 resource "aws_route53_record" "app" {
-  zone_id = data.aws_route53_zone.main.zone_id
-  name    = var.app_host
-  type    = "A"
+  for_each = local.app_hosts
+  zone_id  = data.aws_route53_zone.main.zone_id
+  name     = each.value
+  type     = "A"
   alias {
     name                   = aws_lb.main.dns_name
     zone_id                = aws_lb.main.zone_id
@@ -50,16 +51,16 @@ resource "aws_route53_record" "mqtt" {
   records = [data.aws_iot_endpoint.main.endpoint_address]
 }
 
-# Email is sent from no-reply@APP_HOST. DKIM proves that it is really from you.
+# Email is sent from no-reply@CUSTOMER_HOST. DKIM proves that it is really from you.
 
 resource "aws_sesv2_email_identity" "main" {
-  email_identity = var.app_host
+  email_identity = var.customer_host
 }
 
 resource "aws_route53_record" "dkim" {
   count   = 3
   zone_id = data.aws_route53_zone.main.zone_id
-  name    = "${aws_sesv2_email_identity.main.dkim_signing_attributes[0].tokens[count.index]}._domainkey.${var.app_host}"
+  name    = "${aws_sesv2_email_identity.main.dkim_signing_attributes[0].tokens[count.index]}._domainkey.${var.customer_host}"
   type    = "CNAME"
   ttl     = 300
   records = ["${aws_sesv2_email_identity.main.dkim_signing_attributes[0].tokens[count.index]}.dkim.amazonses.com"]
@@ -67,7 +68,7 @@ resource "aws_route53_record" "dkim" {
 
 resource "aws_route53_record" "dmarc" {
   zone_id = data.aws_route53_zone.main.zone_id
-  name    = "_dmarc.${var.app_host}"
+  name    = "_dmarc.${var.customer_host}"
   type    = "TXT"
   ttl     = 300
   records = ["v=DMARC1; p=quarantine"]

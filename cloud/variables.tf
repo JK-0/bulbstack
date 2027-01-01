@@ -17,9 +17,24 @@ variable "zone" {
   type        = string
 }
 
-variable "app_host" {
-  description = "Name of the API and web app, inside the zone"
+variable "customer_host" {
+  description = "Name of the customer app, inside the zone"
   type        = string
+}
+
+variable "factory_host" {
+  description = "Name of the factory app, inside the zone"
+  type        = string
+}
+
+variable "factory_allowed_cidrs" {
+  description = "Networks that may open the factory app, such as your factory's fixed address as 203.0.113.7/32. At most 4"
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+  validation {
+    condition     = length(var.factory_allowed_cidrs) >= 1 && length(var.factory_allowed_cidrs) <= 4
+    error_message = "Give 1 to 4 networks."
+  }
 }
 
 variable "mqtt_host" {
@@ -37,25 +52,25 @@ variable "vpc_cidr" {
   default = "10.20.0.0/16"
 }
 
-variable "api_cpu" {
-  description = "CPU units per API task. 1024 is one vCPU"
+variable "app_cpu" {
+  description = "CPU units per copy of each app. 1024 is one vCPU"
   type        = number
   default     = 256
 }
 
-variable "api_memory" {
-  description = "MB of memory per API task"
+variable "app_memory" {
+  description = "MB of memory per copy of each app"
   type        = number
   default     = 512
 }
 
-variable "api_min_tasks" {
-  description = "Two or more keeps the API up when a data centre fails"
+variable "customer_min_tasks" {
+  description = "Two or more keeps the customer app up when a data centre fails"
   type        = number
   default     = 2
 }
 
-variable "api_max_tasks" {
+variable "customer_max_tasks" {
   type    = number
   default = 6
 }
@@ -90,11 +105,11 @@ variable "image_tag" {
 }
 
 variable "bulb_ca_pem" {
-  description = "Certificate (not the key) of the authority made by factory.py"
+  description = "Certificate (not the key) of the authority that signs bulbs"
   type        = string
 }
 
-variable "api_cert_pem" {
-  description = "Certificate (not the key) the API uses to connect to AWS IoT"
+variable "api_csr_pem" {
+  description = "Certificate request for the customer app's connection to AWS IoT"
   type        = string
 }

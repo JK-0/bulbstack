@@ -1,5 +1,5 @@
 # Secret values never enter the Terraform state: the database password is
-# "ephemeral", and deploy.sh uploads the API's private key.
+# "ephemeral", and deploy.sh uploads the broker key.
 
 ephemeral "random_password" "db" {
   length  = 40
@@ -23,5 +23,5 @@ ephemeral "aws_secretsmanager_secret_version" "db_password" {
 
 resource "aws_secretsmanager_secret" "api_key" {
   name_prefix = "${var.name}-iot-key-"
-  description = "Private key of the API's AWS IoT certificate"
+  description = "Private key of the customer app's AWS IoT certificate"
 }

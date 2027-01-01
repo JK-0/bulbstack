@@ -10,28 +10,57 @@ certified product: see [what is done, and what is not](#what-is-done-and-what-is
 > a mains bulb, and never connect USB or a programmer to a bulb on mains power.
 > Many bulb drivers are not isolated, so every part inside can be live.
 
+There are two web apps. **Customers** use one to control their bulbs. The
+**manufacturer's staff** use the other to register bulbs, test them and release
+them for sale.
+
 ```mermaid
 flowchart LR
-    phone["Phone browser"] -->|HTTPS| api["API and web app (FastAPI)"]
-    api <--> db[("PostgreSQL")]
-    api <-->|"MQTT over TLS"| broker["MQTT broker"]
+    buyer["Customer"] -->|HTTPS| customer["Customer app"]
+    staff["Factory staff"] -->|HTTPS| factory["Factory app"]
+    customer <--> db[("PostgreSQL")]
+    factory <--> db
+    customer <-->|"MQTT over TLS"| broker["MQTT broker"]
     broker <-->|"MQTT over TLS, one certificate per bulb"| bulb["Bulb: ESP32-C3"]
-    factory["Factory tool"] -.->|"identity and claim code"| bulb
-    factory -.->|"bulb list"| db
+    factory -.->|"identity and label, in a ZIP file"| bulb
 ```
 
-The API runs on one machine with Docker, or on AWS with Terraform.
+## The life of a bulb
+
+```mermaid
+stateDiagram-v2
+    made: Not tested
+    tested: Tested
+    ready: Ready to sell
+    added: With a customer
+    [*] --> made: Staff register a batch
+    made --> tested: Bulb connects at the factory
+    tested --> ready: Staff mark it ready
+    ready --> added: Customer scans the label
+    added --> ready: Customer removes it
+    ready --> Blocked: Stolen or hacked
+    added --> Blocked: Stolen or hacked
+    Blocked --> [*]
+```
+
+A customer can only add a bulb that is ready to sell. Staff can block a bulb at any stage.
+
+## Folders
 
 | Folder | What it is |
 |---|---|
+| [`customer-app/`](customer-app) | Web app and API for the people who buy the bulbs |
+| [`factory-app/`](factory-app) | Web app and API for the manufacturer's staff |
+| [`common/`](common) | What both apps share: database, email, security |
+| [`local/`](local) | Runs everything on one machine, with a virtual bulb and the tests |
+| [`cloud/`](cloud) | Terraform to run both apps on AWS |
 | [`firmware/`](firmware) | ESP32-C3 firmware in C (ESP-IDF) |
-| [`api/`](api) | FastAPI backend and web app, with everything to run it on one machine |
-| [`cloud/`](cloud) | Terraform to run the API on AWS |
-| [`factory/`](factory) | Creates each bulb's identity, plus a virtual bulb for testing |
 
 | Guide | Read it to |
 |---|---|
-| [API](api/README.md) | Understand, run and change the backend |
+| [Customer app](customer-app/README.md) | Understand and change accounts and bulb control |
+| [Factory app](factory-app/README.md) | Register, test, release and block bulbs |
+| [One machine](local/README.md) | Run it on your computer or a single server |
 | [AWS](cloud/README.md) | Deploy and operate it on AWS, and add regions |
 | [Firmware](docs/FIRMWARE.md) | Build, flash, secure and update the bulb |
 | [Hardware](docs/HARDWARE.md) | Brief a manufacturer |
@@ -39,40 +68,46 @@ The API runs on one machine with Docker, or on AWS with Terraform.
 
 ## Try it without hardware
 
-Needs Linux with Docker.
+Needs Linux with Docker, and an authenticator app on your phone.
 
-```sh
-git clone https://github.com/JK-0/esp32-smart-bulb.git
-cd esp32-smart-bulb/api
-./setup.sh
-docker compose up -d
-./tool.sh ../factory/factory.py make --host localhost
-docker compose exec -T api python manage.py import < ../factory/out/devices.csv
-```
+1. Start everything, and invite yourself as the first factory admin:
 
-`make` prints the new bulb's ID. Use it to switch on a virtual bulb, and to see its claim code:
+   ```sh
+   git clone https://github.com/JK-0/esp32-smart-bulb.git
+   cd esp32-smart-bulb/local
+   ./setup.sh
+   docker compose up -d --wait
+   docker compose exec factory python manage.py invite you@example.com
+   ```
 
-```sh
-cat ../factory/out/b-YOUR-ID/label.txt
-./tool.sh ../factory/virtual_bulb.py b-YOUR-ID
-```
+2. Open the link it prints. Scan the code with your authenticator app and choose a password.
+3. Register one bulb. Your browser downloads `batch-1.zip`. Unpack it into
+   `local/batch-1`, then switch on a virtual bulb, using the name of the folder inside:
 
-Open <http://localhost:8081/> and create an account. On your own machine the
-confirmation email goes to the log, so open the link shown by:
+   ```sh
+   ./tool.sh virtual_bulb.py batch-1/b-YOUR-ID
+   ```
 
-```sh
-docker compose logs api | grep verify=
-```
+4. On the factory page, choose **Mark ready**.
+5. Now be the customer. Open <http://localhost:8081/> and create an account. On
+   your own machine the confirmation email goes to the log, so open the link shown by:
 
-Then sign in, and add the bulb with its ID and claim code.
+   ```sh
+   docker compose logs customer | grep verify=
+   ```
 
-<img src="docs/web-app.png" alt="Web app with one bulb: power button, brightness, white temperature and colour" width="320">
+6. Sign in, and add the bulb with the ID and claim code from `batch-1/labels.html`.
+
+| Factory app | Customer app |
+|---|---|
+| <img src="docs/factory-app.png" alt="Factory page: register bulbs, batches with their progress, and the bulbs of one batch" width="560"> | <img src="docs/web-app.png" alt="Customer page with one bulb: power button, brightness, white temperature and colour" width="260"> |
 
 ## What is done, and what is not
 
 | Area | Status |
 |---|---|
-| API: accounts, email confirmation, password reset, control, HTTPS | Works; tested end to end with virtual bulbs. Not yet run on a public server |
+| Customer app: accounts, email confirmation, control, HTTPS | Works; tested end to end with virtual bulbs. Not yet run on a public server |
+| Factory app: staff sign-in, batches, labels, release, blocking | Works; tested end to end with virtual bulbs. Not yet used on a production line |
 | AWS infrastructure | Passes its tests. **Not yet deployed to a real AWS account** |
 | Firmware | Compiles; light logic tested on a PC. **Not yet run on a real chip** |
 | Mains hardware | Specification only. No design, prototype or safety test |

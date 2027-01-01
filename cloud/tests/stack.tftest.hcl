@@ -17,9 +17,19 @@ mock_provider "aws" {
 
 # Values AWS would only return after creating things, which a check below reads
 override_resource {
-  target          = aws_ecr_repository.api
+  target          = aws_iot_certificate.api
   override_during = plan
-  values          = { repository_url = "123456789012.dkr.ecr.ap-south-1.amazonaws.com/bulb-in-api" }
+  values          = { certificate_pem = "CERTIFICATE" }
+}
+override_resource {
+  target          = aws_kms_key.ca
+  override_during = plan
+  values          = { arn = "arn:aws:kms:ap-south-1:123456789012:key/test" }
+}
+override_resource {
+  target          = aws_ecr_repository.app
+  override_during = plan
+  values          = { repository_url = "123456789012.dkr.ecr.ap-south-1.amazonaws.com/bulb-in" }
 }
 override_resource {
   target          = aws_db_instance.main
@@ -40,15 +50,17 @@ override_resource {
 mock_provider "random" {}
 
 variables {
-  name         = "bulb-in"
-  region       = "ap-south-1"
-  zone         = "example.com"
-  app_host     = "app.in.example.com"
-  mqtt_host    = "mqtt.in.example.com"
-  alarm_email  = "ops@example.com"
-  image_tag    = "abc123"
-  bulb_ca_pem  = "test"
-  api_cert_pem = "API CERT"
+  name                  = "bulb-in"
+  region                = "ap-south-1"
+  zone                  = "example.com"
+  customer_host         = "app.in.example.com"
+  factory_host          = "factory.in.example.com"
+  factory_allowed_cidrs = ["203.0.113.7/32"]
+  mqtt_host             = "mqtt.in.example.com"
+  alarm_email           = "ops@example.com"
+  image_tag             = "abc123"
+  bulb_ca_pem           = "test"
+  api_csr_pem           = "test"
 }
 
 run "stack" {
@@ -57,9 +69,10 @@ run "stack" {
   # Everything except email DNS records: mocks cannot supply the DKIM tokens.
   plan_options {
     target = [
-      aws_ecs_service.api, aws_appautoscaling_policy.api, aws_lb_listener.http,
+      aws_ecs_service.app, aws_appautoscaling_policy.customer, aws_lb_listener.http,
+      aws_lb_listener_rule.factory_refused, aws_lb_listener_certificate.factory,
       aws_iot_ca_certificate.bulbs, aws_iot_domain_configuration.mqtt,
-      aws_s3_bucket_public_access_block.main, aws_s3_bucket_policy.firmware,
+      aws_s3_bucket_public_access_block.firmware, aws_s3_bucket_policy.firmware,
       aws_cloudwatch_metric_alarm.main,
     ]
   }
@@ -78,12 +91,17 @@ run "stack" {
     error_message = "A bulb must only reach its own topics"
   }
   assert {
-    condition     = !strcontains(aws_ecs_task_definition.api.container_definitions, "PRIVATE KEY") && length(jsondecode(aws_ecs_task_definition.api.container_definitions)[0].secrets) == 2
-    error_message = "Secrets must come from Secrets Manager"
+    condition = alltrue([for app, want in { customer = ["MQTT_KEY", "PGPASSWORD"], factory = ["PGPASSWORD"] } :
+    toset(jsondecode(aws_ecs_task_definition.app[app].container_definitions)[0].secrets[*].name) == toset(want)])
+    error_message = "Each app must get only its own secrets"
   }
   assert {
-    condition     = alltrue([for b in aws_s3_bucket_public_access_block.main : b.block_public_policy && b.restrict_public_buckets])
-    error_message = "Buckets must not be public"
+    condition     = one([for c in aws_lb_listener_rule.factory.condition : c.source_ip if length(c.source_ip) > 0])[0].values == toset(["203.0.113.7/32"]) && aws_lb_listener_rule.factory.priority < aws_lb_listener_rule.factory_refused.priority
+    error_message = "The factory app must open only from the allowed networks"
+  }
+  assert {
+    condition     = aws_s3_bucket_public_access_block.firmware.block_public_policy && aws_s3_bucket_public_access_block.firmware.restrict_public_buckets
+    error_message = "The firmware bucket must not be public"
   }
 }
 

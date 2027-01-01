@@ -1,10 +1,19 @@
-# The broker. Bulbs made by factory.py register themselves the first time they
-# connect, because AWS IoT trusts the authority that signed their certificates.
+# The broker. Bulbs register themselves the first time they connect, because AWS
+# IoT trusts the authority that signed their certificates.
+
+# That authority's key. AWS never shows it to anyone: the factory app can only
+# ask for signatures. Losing it means no new bulbs, so deletion takes 30 days.
+resource "aws_kms_key" "ca" {
+  description              = "${var.name} bulb certificate authority"
+  key_usage                = "SIGN_VERIFY"
+  customer_master_key_spec = "ECC_NIST_P256"
+  deletion_window_in_days  = 30
+}
 
 resource "aws_iot_policy" "bulb" {
   name = "${var.name}-bulb"
 
-  # The same rules as api/broker/acl: a bulb can only use its own name and topics.
+  # The same rules as local/broker/acl: a bulb can only use its own name and topics.
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -88,11 +97,11 @@ resource "aws_iot_ca_certificate" "bulbs" {
   depends_on = [aws_iam_role_policy_attachment.provisioning]
 }
 
-# The API's own identity
+# The customer app's own identity. Its key is made by deploy.sh
 
 resource "aws_iot_certificate" "api" {
-  active          = true
-  certificate_pem = var.api_cert_pem
+  active = true
+  csr    = var.api_csr_pem
   lifecycle {
     create_before_destroy = true
   }
