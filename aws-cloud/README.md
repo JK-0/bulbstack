@@ -18,32 +18,15 @@ One deployment serves one region, such as India.
 
 ## Design
 
-```mermaid
-flowchart TB
-    user["Customer"] -->|"app.in.example.com"| alb
-    staff["Factory staff, allowed networks only"] -->|"factory.in.example.com"| alb
-    bulb["Bulbs"] <-->|"MQTT over TLS, mqtt.in.example.com"| iot["AWS IoT Core"]
-    bulb -->|"HTTPS, firmware updates"| cdn["CloudFront"] --> fw[("S3 firmware")]
+![Architecture: customers and factory staff reach two apps on ECS Fargate through a load balancer; the apps use RDS in private subnets; the customer app and the bulbs talk through AWS IoT Core; the factory app signs certificates with KMS; bulbs download updates from S3 through CloudFront](architecture.svg)
 
-    subgraph vpc["VPC, two data centres"]
-        subgraph public["Public subnets"]
-            alb["Load balancer"] --> customer["Customer app, 2 to 6 copies"]
-            alb --> factory["Factory app, 1 copy"]
-        end
-        subgraph private["Private subnets"]
-            db[("RDS PostgreSQL with standby")]
-        end
-        customer --> db
-        factory --> db
-    end
+- **Customer app:** sends commands to bulbs, and receives their state, through AWS IoT Core.
+- **Factory app:** asks KMS to sign each new bulb's certificate, and tells AWS IoT Core to block stolen bulbs.
+- **Bulbs:** connect only to AWS IoT Core and, for firmware updates, to CloudFront.
 
-    customer <-->|"MQTT over TLS"| iot
-    factory -->|"block a bulb"| iot
-    factory -->|"sign a certificate"| kms["AWS KMS"]
-```
-
-Not drawn: both apps send email through Amazon SES, read passwords from Secrets
-Manager, and write logs to CloudWatch, which sends alarms.
+The icons are AWS's own, from its
+[architecture icon package](https://aws.amazon.com/architecture/icons/). You can edit
+`architecture.svg` in Inkscape, Figma or draw.io. Update it when you change the Terraform files.
 
 | File | Creates |
 |---|---|

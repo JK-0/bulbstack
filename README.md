@@ -25,6 +25,10 @@ flowchart LR
     factory -.->|"identity and label, in a ZIP file"| bulb
 ```
 
+The same system [on AWS](aws-cloud/README.md#design):
+
+[![Architecture on AWS](aws-cloud/architecture.svg)](aws-cloud/README.md#design)
+
 ## The life of a bulb
 
 ```mermaid
