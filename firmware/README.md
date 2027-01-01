@@ -305,7 +305,7 @@ flowchart TB
 | `0xd000` | `nvs` | Wi-Fi password, last colour | The bulb itself |
 | `0x13000` | `otadata` | Which firmware copy to start | `idf.py flash`, updates |
 | `0x16000` | `factory` | **Identity from the factory app** | You, with `nvs.bin` |
-| `0x1c000` | `nvs_keys` | Encryption keys, in production only | Production line |
+| `0x1c000` | `nvs_keys` | Keys for `nvs` and `factory`, on locked chips only | Factory upload tool |
 | `0x20000` | `ota_0` | Firmware, first copy | `idf.py flash`, updates |
 | `0x200000` | `ota_1` | Firmware, second copy | Updates |
 
@@ -343,6 +343,7 @@ invalid, the whole command is ignored.
 | `main/wifi.c` | Wi-Fi and Bluetooth setup |
 | `main/cloud.c` | Cloud connection and updates |
 | `main/Kconfig.projbuild` | Pin settings in `menuconfig` |
+| `release.py` | Builds and signs the firmware for bulbs you sell |
 | `sdkconfig.defaults`, `sdkconfig.production` | ESP-IDF settings; extra ones for bulbs you sell |
 
 ## Factory production
@@ -365,32 +366,59 @@ details with your manufacturer, together with the security settings below.
 
 ## Production security
 
-`sdkconfig.production` turns on secure boot, flash encryption and encrypted
-storage. Without them, someone with a bulb in hand can copy its identity or load
-other firmware.
+Bulbs you sell need locked chips. Without that, someone with a serial adapter can copy a
+bulb's private key or load other firmware.
 
-> **These settings burn permanent fuses in the chip.** A mistake makes the chip
-> useless. Practise on spare boards, and read Espressif's
-> [security guides](https://docs.espressif.com/projects/esp-idf/en/v5.5.7/esp32c3/security/index.html) first.
+| Protection | What it does |
+|---|---|
+| Secure boot | The chip starts only firmware signed with your key |
+| Flash encryption | The firmware in the chip's memory is unreadable. Each chip makes its own key, and nobody ever sees it |
+| Encrypted identity | The certificate, private key and Wi-Fi password are unreadable too |
+| Limited upload mode | The upload pads can no longer read the memory |
+| Debug port off | No debugger can look inside the running chip |
+
+> **This is permanent.** A locked chip can't be unlocked, and can't be uploaded to by cable again.
+> So far it has been rehearsed only in a chip emulator. Practise on 3 to 5 spare boards
+> first, and read Espressif's
+> [security guides](https://docs.espressif.com/projects/esp-idf/en/v5.5.7/esp32c3/security/index.html).
+
+### 1. Create the signing key, once
+
+In the ESP-IDF terminal, save it **outside this repository**:
 
 ```sh
-idf.py -B build-production -D SDKCONFIG=build-production/sdkconfig \
-  -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.production" build
+cd esp32-smart-bulb/firmware
+python release.py new-key /safe/place/signing-key.pem
 ```
 
-This configuration compiles, but has not been tried on a chip. Still to do with
-your manufacturer:
+- Make two backups, offline and in different places. **If you lose the key, you can never update the bulbs you sold.**
+- Never send it to the manufacturer. Anyone who has it can make firmware your bulbs accept.
 
-- Create the signing key, keep it offline with a backup, and sign the bootloader
-  and app. **If you lose the key you can never update those bulbs again.**
-- Encrypt each bulb's identity partition and its `nvs_keys` partition.
-- Add these steps to the [factory upload tool](../factory-upload/README.md), which
-  uploads only ordinary firmware for now.
+### 2. Build and sign
+
+```sh
+python release.py build /safe/place/signing-key.pem
+```
+
+| File in `build-production/` | Use |
+|---|---|
+| `secure-firmware.bin` | For the factory. It is signed, and holds no secret key |
+| `bulb-1.0.0.bin` | For [updates](#release-an-update) of bulbs already sold |
+
+### 3. Upload and lock
+
+Use the [factory upload tool](../factory-upload/README.md#lock-the-chips-of-bulbs-you-sell) with `--secure`.
+
+### What it can't do
+
+- It stops ordinary copying. A well-equipped lab with the bulb in hand may still get in. Each
+  bulb has its own key, so that exposes one bulb, which you can block.
+- It doesn't hide the source code in this repository, if that is public.
 
 ## Release an update
 
-1. Raise `PROJECT_VER` in `CMakeLists.txt`, then build and sign.
-2. Upload the `.bin` to any HTTPS address with a normal public certificate.
+1. Raise `PROJECT_VER` in `CMakeLists.txt`, then [build and sign](#2-build-and-sign).
+2. Upload `bulb-VERSION.bin` to any HTTPS address with a normal public certificate.
 3. Offer it to one test bulb, then a few percent, then everyone:
 
    ```sh

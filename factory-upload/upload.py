@@ -1,6 +1,7 @@
 """Uploads the firmware and one identity to each bulb of a batch.
 
-python upload.py batch-1.zip merged-binary.bin
+python upload.py batch-1.zip merged-binary.bin              for development
+python upload.py batch-1.zip secure-firmware.bin --secure   for bulbs you sell; locks the chip for ever
 
 Each identity goes to one board only. Which board got which is kept in
 batch-1-results.csv, so you can stop and continue at any time.
@@ -22,10 +23,14 @@ from pathlib import Path
 import serial
 from serial.tools import list_ports
 
+import secure
+
 PARTITION_TABLE = 0xC000  # as in firmware/sdkconfig.defaults
 FLASH_SIZE = 4  # MB
 START_TIMEOUT = 20  # seconds
+LOCK_TIMEOUT = 240  # the first start of a secure board encrypts its whole memory
 WATCH_TIME = 5  # seconds the board must then keep running
+RESCUED = "unknown"  # written down instead of the address of a rescued board
 FIELDS = ["time", "bulb_id", "mac", "firmware", "result", "detail"]
 LABEL_STYLE = ("<style>@page{margin:0}body{margin:0!important}div{border:0!important;margin:0!important}</style>"
                "<script>onload=()=>print()</script>")
@@ -36,7 +41,7 @@ class UploadError(Exception):
 
 
 class Firmware:
-    """The merged-binary.bin made by "idf.py build merge-bin"."""
+    """The merged-binary.bin made by "idf.py build merge-bin", or secure-firmware.bin made by firmware/release.py."""
 
     def __init__(self, path):
         self.image = Path(path).read_bytes()
@@ -52,6 +57,13 @@ class Firmware:
         self.version, self.name = (v.split(b"\0")[0].decode("ascii", "replace") for v in (self.version, self.name))
         if magic != 0xABCD5432 or self.name != "smart_bulb":
             sys.exit(f"{path} is not the bulb firmware")
+        self.keys_at, _ = partitions.get("nvs_keys", (None, 0))
+        bootloader = secure.signed_by(self.image, 0, PARTITION_TABLE)
+        program = secure.signed_by(self.image, partitions["ota_0"][0], sum(partitions["ota_0"]))
+        # A half-signed file could lock a chip that then never starts.
+        if bootloader != program:
+            sys.exit(f"{path} is not signed correctly. Create it again with firmware/release.py")
+        self.signer = bootloader
 
     def _partitions(self):
         for at in range(PARTITION_TABLE, PARTITION_TABLE + 0xC00, 32):
@@ -64,8 +76,12 @@ class Firmware:
         """One image for the whole board. It also clears any Wi-Fi details saved earlier."""
         if len(identity) != self.identity_size:
             sys.exit("The identity does not fit this firmware. Are the ZIP file and the firmware from the same version?")
-        end = self.identity_at + self.identity_size
-        return self.image[:self.identity_at] + identity + self.image[end:]
+        image = bytearray(self.image)
+        if self.signer:
+            identity, keys = secure.encrypt_identity(identity)
+            image[self.keys_at:self.keys_at + len(keys)] = keys
+        image[self.identity_at:self.identity_at + self.identity_size] = identity
+        return bytes(image)
 
 
 class Batch:
@@ -93,7 +109,7 @@ class Batch:
     def identity_for(self, mac):
         """A board seen before keeps its identity. A new board gets one that was never used."""
         for bulb, board in self.board_of.items():
-            if board == mac:
+            if board == mac != RESCUED:
                 return bulb
         return next((b for b in self.ids if b not in self.board_of), None)
 
@@ -130,6 +146,7 @@ class Board:
 
     def __init__(self, port, baud):
         self.port, self.baud = port, baud
+        self.interrupted = False  # locked, but the power failed before its memory was encrypted
 
     def _esptool(self, *args):
         command = [sys.executable, "-m", "esptool", "--chip", "esp32c3", "--port", self.port, "--baud", str(self.baud),
@@ -155,11 +172,31 @@ class Board:
             raise UploadError(f"The chip has {size[1]} MB of flash, but {FLASH_SIZE} MB is needed")
         return mac[1]
 
+    def protection(self):
+        """Asks the chip itself which protections are on. This works on a locked chip too."""
+        text = self._esptool("--no-stub", "get_security_info")
+        flags = re.search(r"^Flags: (0x[0-9a-f]+)", text, re.M)
+        count = re.search(r"Crypt Count.*: (0x[0-9a-f]+)", text)
+        purposes = re.search(r"^Key Purposes: \((.*)\)", text, re.M)
+        if not flags or not count or not purposes:
+            raise UploadError("Could not read the chip's security settings")
+        flags, count = int(flags[1], 16), int(count[1], 16)
+        purposes = [int(p) for p in purposes[1].split(",") if p.strip()]
+        self.interrupted = count == 0 and bool(flags & 0b101)
+        return {
+            "secure boot": bool(flags & 1) and 9 in purposes,  # 9: fingerprint of the signing key
+            "flash encryption": count == 7 and 4 in purposes,  # 7: can't be switched off again; 4: encryption key
+            "limited upload mode": bool(flags & 1 << 2),
+            "debug port off": bool(flags & 1 << 7),
+        }
+
     def write(self, image):
         with tempfile.TemporaryDirectory() as folder:  # private to this user; it holds the bulb's key
             file = Path(folder) / "bulb.bin"
             file.write_bytes(image)
-            self._esptool("write_flash", "--flash_size", "keep", "0x0", str(file))  # esptool checks what it wrote
+            # esptool checks what it wrote, except on a locked chip. There the chip checks the signature itself.
+            mode = ("--no-stub", "write_flash", "--force") if self.interrupted else ("write_flash",)
+            self._esptool(*mode, "--flash_size", "keep", "0x0", str(file))
 
     def open_and_restart(self):
         link = serial.serial_for_url(self.port, 115200, timeout=0.2, do_not_open=True)
@@ -171,11 +208,11 @@ class Board:
         link.rts = False
         return link
 
-    def started_as(self):
+    def started_as(self, timeout=None):
         """Restarts the board and returns the ID it announces, if it then keeps running."""
         seen, bulb = b"", None
         with self.open_and_restart() as link:
-            until = time.monotonic() + START_TIMEOUT
+            until = time.monotonic() + (timeout or START_TIMEOUT)
             while time.monotonic() < until:
                 seen += link.read(4096)
                 found = re.search(rb"I am (b-[0-9a-f]{12}), firmware \S", seen)
@@ -191,7 +228,16 @@ class Board:
 
 def process(batch, firmware, board):
     """Handles one board. Returns its bulb ID, or None when every identity is used."""
-    mac = board.inspect()
+    if any(board.protection().values()):
+        if not firmware.signer:
+            raise UploadError("This chip was locked by a secure upload. It can't take development firmware")
+        if not board.interrupted:
+            return check_again(batch, firmware, board)
+        # It hides its address now, so we can't tell which identity it had. It gets a new one.
+        print("  The power failed while this chip was being locked. Uploading again, with a new identity.")
+        mac = RESCUED
+    else:
+        mac = board.inspect()
     bulb = batch.identity_for(mac)
     if not bulb:
         return None
@@ -200,13 +246,35 @@ def process(batch, firmware, board):
     batch.save(bulb, mac, firmware.version, "started")
     try:
         board.write(firmware.with_identity(batch.identity(bulb)))
-        running = board.started_as()
+        if firmware.signer:
+            print("  Locking the chip. Do NOT unplug it; this can take a few minutes...", flush=True)
+        running = board.started_as(LOCK_TIMEOUT if firmware.signer else None)
         if running != bulb:
             raise UploadError(f"The board started as {running} instead of {bulb}")
-    except UploadError as e:
+        if firmware.signer:
+            check_locked(board)
+    except (UploadError, serial.SerialException) as e:
         batch.save(bulb, mac, firmware.version, "failed", str(e))
         raise
     batch.save(bulb, mac, firmware.version, "ok")
+    return bulb
+
+
+def check_locked(board):
+    missing = [name for name, on in board.protection().items() if not on]
+    if missing:
+        raise UploadError("The chip is NOT fully protected. Missing: " + ", ".join(missing))
+
+
+def check_again(batch, firmware, board):
+    """A locked and encrypted chip can't be uploaded to again. Checks that it runs, and is one of ours."""
+    print("  This chip is already locked. Checking it. Do NOT unplug it...", flush=True)
+    bulb = board.started_as(LOCK_TIMEOUT)
+    if bulb not in batch.board_of:
+        raise UploadError(f"This chip is locked as {bulb}, which was not uploaded from this batch")
+    check_locked(board)
+    if batch.result_of[bulb] != "ok":
+        batch.save(bulb, batch.board_of[bulb], firmware.version, "ok", "checked again")
     return bulb
 
 
@@ -236,7 +304,7 @@ def summary(batch):
     unused = len(batch.ids) - len(batch.board_of)
     print(f"\n{batch.count('ok')} of {len(batch.ids)} bulbs uploaded, {len(unfinished)} failed, {unused} not used yet.")
     if unfinished:
-        print("Try these boards again. If you throw a board away, block its ID in the factory app:")
+        print("Try these boards again. If you throw a board away, or it got another ID, block this ID in the factory app:")
         for bulb in unfinished:
             print(f"  {bulb}  board {batch.board_of[bulb]}")
     if batch.record.exists():
@@ -246,10 +314,11 @@ def summary(batch):
 def main():
     parser = argparse.ArgumentParser(description="Uploads the firmware and one identity to each bulb of a batch.")
     parser.add_argument("batch", help="ZIP file from the factory app")
-    parser.add_argument("firmware", help="merged-binary.bin from: idf.py build merge-bin")
+    parser.add_argument("firmware", help="merged-binary.bin, or secure-firmware.bin with --secure")
     parser.add_argument("--port", help="serial port, such as COM3 or /dev/ttyUSB0. Default: find it")
     parser.add_argument("--baud", type=int, default=460800, help="lower it, for example to 115200, if uploads fail")
     parser.add_argument("--no-label", action="store_true", help="do not open each label for printing")
+    parser.add_argument("--secure", action="store_true", help="lock each chip for ever, with signed firmware only")
     args = parser.parse_args()
     for file in (args.batch, args.firmware):
         if not Path(file).is_file():
@@ -264,6 +333,15 @@ def main():
     try:
         firmware, batch = Firmware(args.firmware), Batch(args.batch)
         print(f"Firmware {firmware.version}. {len(batch.ids)} identities, {batch.count('ok')} already uploaded.")
+        if args.secure and not (firmware.signer and firmware.keys_at):
+            sys.exit(f"{args.firmware} is not signed. Create secure-firmware.bin with firmware/release.py")
+        if firmware.signer and not args.secure:
+            sys.exit(f"{args.firmware} locks chips for ever. If you want that, add --secure")
+        if args.secure:
+            print(f"Signing key: {firmware.signer[:16]}")
+            print("This locks every board you connect, FOR EVER. It can't be undone or uploaded to by cable again.")
+            if input("Type LOCK to continue: ").strip() != "LOCK":
+                sys.exit("Stopped. Nothing was changed.")
         print("Press Ctrl+C to stop.")
         finished = None
         try:

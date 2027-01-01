@@ -123,6 +123,7 @@ An ESP32-C3 board and a USB cable are enough. The
 | Customer app: accounts, email confirmation, control, HTTPS | Works; tested end to end with virtual bulbs. Not yet run on a public server |
 | Factory app: staff sign-in, batches, labels, release, blocking | Works; tested end to end with virtual bulbs. Not yet used on a production line |
 | Factory upload tool | Works with emulated boards. **Not yet tried with a real board** |
+| Chip locking: signed firmware, encrypted memory and identity | Works on an emulated chip, where it can't be read back. **Not yet tried on a real chip** |
 | AWS infrastructure | Passes its tests. **Not yet deployed to a real AWS account** |
 | Firmware | Registers, connects by wire and obeys commands in a chip emulator. **Wi-Fi, Bluetooth and LEDs have never run yet** |
 | Control board, 3.3V | PCB design ready for prototypes; passes KiCad's checks. **Not yet reviewed or built** |

@@ -6,6 +6,7 @@
 #include "esp_check.h"
 #include "esp_event.h"
 #include "esp_log.h"
+#include "esp_partition.h"
 #include "esp_system.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -58,10 +59,31 @@ static char *read_text(nvs_handle_t nvs, const char *key)
     return text;
 }
 
+static esp_err_t open_factory(void)
+{
+#ifdef CONFIG_NVS_ENCRYPTION
+    // ESP-IDF decrypts only its own "nvs" partition by itself. A plain identity is refused here.
+    nvs_sec_cfg_t keys;
+    const esp_partition_t *partition =
+        esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_NVS_KEYS, NULL);
+    if (!partition) {
+        return ESP_ERR_NOT_FOUND;
+    }
+    esp_err_t err = nvs_flash_read_security_cfg(partition, &keys);
+    if (err == ESP_OK) {
+        err = nvs_flash_secure_init_partition("factory", &keys);
+    }
+    memset(&keys, 0, sizeof(keys));
+    return err;
+#else
+    return nvs_flash_init_partition("factory");
+#endif
+}
+
 static bool load_identity(identity_t *me)
 {
     nvs_handle_t nvs;
-    if (nvs_flash_init_partition("factory") != ESP_OK ||
+    if (open_factory() != ESP_OK ||
         nvs_open_from_partition("factory", "factory", NVS_READONLY, &nvs) != ESP_OK) {
         return false;
     }

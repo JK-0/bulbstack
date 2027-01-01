@@ -1,9 +1,12 @@
-# Extra settings for bulbs you sell. Read firmware/README.md first:
+# Extra settings for bulbs you sell, used by release.py. Read firmware/README.md first:
 # these burn permanent fuses, and a lost signing key means no more updates.
 CONFIG_SECURE_BOOT=y
 CONFIG_SECURE_BOOT_V2_ENABLED=y
+# release.py signs, so that the key is never written into the build settings
 CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=n
 CONFIG_SECURE_FLASH_ENC_ENABLED=y
 CONFIG_SECURE_FLASH_ENCRYPTION_MODE_RELEASE=y
+# The upload pads can no longer read the memory
+CONFIG_SECURE_ENABLE_SECURE_ROM_DL_MODE=y
 CONFIG_NVS_ENCRYPTION=y
 CONFIG_LOG_DEFAULT_LEVEL_WARN=y

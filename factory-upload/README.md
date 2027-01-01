@@ -41,7 +41,8 @@ Then copy two files into this folder:
 | File | Where it comes from |
 |---|---|
 | `batch-1.zip` | The [factory app](../factory-app/README.md#make-a-batch-of-bulbs). **Secret**: it holds the bulbs' private keys |
-| `merged-binary.bin` | A developer makes it with `idf.py build merge-bin`, in `firmware/build/` |
+| `merged-binary.bin`, for samples and development | A developer makes it with `idf.py build merge-bin`, in `firmware/build/` |
+| `secure-firmware.bin`, for bulbs you sell | A developer [builds and signs](../firmware/README.md#production-security) it |
 
 **Connecting the boards.** A development board needs only its USB cable. For a bare control
 board, use a 3.3V USB-serial adapter and a jig with spring pins on the
@@ -75,9 +76,36 @@ You can stop with `Ctrl+C` and run the same command later. It continues where it
 
 | Option | Use |
 |---|---|
+| `--secure` | Lock each chip; see the next part |
 | `--port COM3` | Always use this port, and press Enter for each board. Needed with a fixed jig or several USB adapters |
 | `--baud 115200` | Slower and more reliable, for long cables |
 | `--no-label` | Don't open labels, if you print them another way |
+
+## Lock the chips of bulbs you sell
+
+> **This is permanent.** A locked board can't be unlocked, get another identity, or be uploaded to by
+> cable again. Practise on 3 to 5 spare boards first. It has not been tried on a real chip yet.
+
+```sh
+python upload.py batch-1.zip secure-firmware.bin --secure
+```
+
+The tool asks you to type `LOCK` once. Then, for each board, it:
+
+1. Encrypts the identity with a new random key, and uploads it with the signed firmware.
+2. Restarts the board. The chip makes its own secret key, encrypts its memory and locks itself.
+3. Checks that the board starts with the right ID.
+4. Asks the chip whether every protection is on. Only then does it say **OK**.
+
+**Don't unplug the board while it is locking**, which can take a few minutes. Use a stable power supply.
+
+| What happened | What to do |
+|---|---|
+| The power failed while a board was locking | Connect it again. The tool continues, or uploads again with a **new ID**. It then lists the old ID at the end: block that one |
+| You connect a finished board again | The tool only checks it, and shows its label again |
+| `NOT fully protected` | Don't sell this board. Connect it again once, then set it aside and tell the developer |
+| A locked board doesn't start | It can't be repaired. Block its ID and throw it away |
+| `not signed`, or `add --secure` | The wrong firmware file for this command |
 
 ## Files it writes
 
@@ -115,11 +143,10 @@ every copy of the ZIP.
 
 ## Limits
 
-- **No chip security yet.** The tool uploads ordinary firmware. Don't use it with the
-  [production security](../firmware/README.md#production-security) build: its permanent steps still
-  have to be worked out on spare boards. Until then, someone who opens a bulb can copy its key.
+- **Without `--secure`, someone who opens a bulb can copy its private key.** Don't sell such bulbs.
+- This computer still sees every identity before it is locked. Protect it, and delete the ZIP after the batch.
 - Connecting each bulb to the test Wi-Fi is still done by hand, with a phone.
-- It was tested with Espressif's chip emulator, using a slower upload mode. It has not been
+- It was tested with Espressif's chip emulator, including locking and power cuts. It has not been
   tried with a real board, jig or label printer.
 
 ## Tests
