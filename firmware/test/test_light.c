@@ -1,4 +1,4 @@
-// Runs on a PC. See docs/FIRMWARE.md.
+// Runs on a PC. See firmware/README.md.
 #undef NDEBUG
 #include <assert.h>
 #include <stdio.h>

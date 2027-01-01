@@ -1,4 +1,4 @@
-# Extra settings for bulbs you sell. Read docs/FIRMWARE.md first:
+# Extra settings for bulbs you sell. Read firmware/README.md first:
 # these burn permanent fuses, and a lost signing key means no more updates.
 CONFIG_SECURE_BOOT=y
 CONFIG_SECURE_BOOT_V2_ENABLED=y

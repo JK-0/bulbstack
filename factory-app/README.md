@@ -80,6 +80,9 @@ refuses bulbs that are not `ready`.
 
 ## Make a batch of bulbs
 
+For your first single board, follow the [firmware guide](../firmware/README.md)
+instead. It explains every step, including what to buy.
+
 ```mermaid
 sequenceDiagram
     participant S as Staff
@@ -112,7 +115,7 @@ sequenceDiagram
    > downloaded again. If you lose it, register a new batch. Delete every copy
    > once the bulbs are flashed.
 
-2. Flash the [firmware](../docs/FIRMWARE.md), then each bulb's own identity:
+2. Flash the [firmware](../firmware/README.md), then each bulb's own identity:
 
    ```sh
    esptool.py --chip esp32c3 write_flash 0x16000 b-0123456789ab/nvs.bin

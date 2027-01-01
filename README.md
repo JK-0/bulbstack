@@ -66,7 +66,7 @@ A customer can only add a bulb that is ready to sell. Staff can block a bulb at 
 | [Factory app](factory-app/README.md) | Register, test, release and block bulbs |
 | [One machine](local/README.md) | Run it on your computer or a single server |
 | [AWS](aws-cloud/README.md) | Deploy and operate it on AWS, and add regions |
-| [Firmware](docs/FIRMWARE.md) | Build, flash, secure and update the bulb |
+| [Firmware](firmware/README.md) | Choose a board, upload the code, register the board and connect it |
 | [Hardware](docs/HARDWARE.md) | Brief a manufacturer |
 | [Launch](docs/LAUNCH.md) | Plan certification and the move from India to other markets |
 
@@ -106,6 +106,11 @@ Needs Linux with Docker, and an authenticator app on your phone.
 |---|---|
 | <img src="docs/factory-app.png" alt="Factory page: register bulbs, batches with their progress, and the bulbs of one batch" width="560"> | <img src="docs/web-app.png" alt="Customer page with one bulb: power button, brightness, white temperature and colour" width="260"> |
 
+## Try it on a real board
+
+An ESP32-C3 board and a USB cable are enough. The
+[firmware guide](firmware/README.md) goes from buying the board to controlling it from the app.
+
 ## What is done, and what is not
 
 | Area | Status |
@@ -113,7 +118,7 @@ Needs Linux with Docker, and an authenticator app on your phone.
 | Customer app: accounts, email confirmation, control, HTTPS | Works; tested end to end with virtual bulbs. Not yet run on a public server |
 | Factory app: staff sign-in, batches, labels, release, blocking | Works; tested end to end with virtual bulbs. Not yet used on a production line |
 | AWS infrastructure | Passes its tests. **Not yet deployed to a real AWS account** |
-| Firmware | Compiles; light logic tested on a PC. **Not yet run on a real chip** |
+| Firmware | Registers, connects and obeys commands in a chip emulator. **Wi-Fi, Bluetooth and LEDs not yet tried on a real chip** |
 | Mains hardware | Specification only. No design, prototype or safety test |
 | Certification | Not started |
 | Alexa, Google Home, Apple Home, Matter | Not built |

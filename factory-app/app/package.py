@@ -25,7 +25,7 @@ README = """Batch {batch}: {count} x {model}
 KEEP THIS FILE SECRET. It holds the private keys of these bulbs, and it can't
 be downloaded again. Delete every copy once the bulbs are flashed.
 
-1. Flash the firmware (see docs/FIRMWARE.md).
+1. Flash the firmware (see firmware/README.md).
 2. Flash each bulb with its own identity:
        esptool.py --chip esp32c3 write_flash 0x16000 BULB-ID/nvs.bin
 3. Print labels.html and stick each label on the right bulb.

@@ -241,7 +241,7 @@ Run `../local/test.sh`, commit, then run `./deploy.sh india`.
 
 ### Update firmware
 
-Use a file built and signed as in the [firmware guide](../docs/FIRMWARE.md#release-an-update):
+Use a file built and signed as in the [firmware guide](../firmware/README.md#release-an-update):
 
 ```sh
 ./manage.sh ota 1.1.0 ../firmware/build/smart_bulb.bin --device b-TEST-ID

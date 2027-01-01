@@ -34,6 +34,10 @@ docker compose exec factory python manage.py invite you@example.com
 `setup.sh` creates the settings (`.env`), the certificate authority and the
 certificates. Running it again keeps the settings and the authority.
 
+A real board can't reach `localhost`. Give `setup.sh` an address it can reach, as in
+[the firmware guide](../firmware/README.md#51-give-the-broker-an-address-the-board-can-reach).
+Bulbs registered earlier keep the old address.
+
 | Open | For |
 |---|---|
 | <http://localhost:8081/> | Customers |
