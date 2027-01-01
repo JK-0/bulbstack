@@ -6,7 +6,7 @@ certified product: see [what is done, and what is not](#what-is-done-and-what-is
 
 > **Danger: 230V can kill.** This project has no mains circuit to build at home.
 > The power electronics must be designed, built and tested by a qualified
-> manufacturer, using the [hardware specification](docs/HARDWARE.md). Never open
+> manufacturer, using the [hardware specification](hardware/README.md). Never open
 > a mains bulb, and never connect USB or a programmer to a bulb on mains power.
 > Many bulb drivers are not isolated, so every part inside can be live.
 
@@ -59,6 +59,7 @@ A customer can only add a bulb that is ready to sell. Staff can block a bulb at 
 | [`local/`](local) | Runs everything on one machine, with a virtual bulb and the tests |
 | [`aws-cloud/`](aws-cloud) | Terraform to run both apps on AWS |
 | [`firmware/`](firmware) | ESP32-C3 firmware in C (ESP-IDF) |
+| [`hardware/`](hardware) | Specification for the manufacturer, and a small LED board for development |
 
 | Guide | Read it to |
 |---|---|
@@ -67,7 +68,8 @@ A customer can only add a bulb that is ready to sell. Staff can block a bulb at 
 | [One machine](local/README.md) | Run it on your computer or a single server |
 | [AWS](aws-cloud/README.md) | Deploy and operate it on AWS, and add regions |
 | [Firmware](firmware/README.md) | Choose a board, upload the code, register the board and connect it |
-| [Hardware](docs/HARDWARE.md) | Brief a manufacturer |
+| [Hardware](hardware/README.md) | Brief a manufacturer: control board, power, tests, quotation |
+| [LED board](hardware/led-board/README.md) | Wire LEDs to a development board, or order the PCB |
 | [Launch](docs/LAUNCH.md) | Plan certification and the move from India to other markets |
 
 ## Try it without hardware

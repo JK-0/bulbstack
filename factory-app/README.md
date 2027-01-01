@@ -125,7 +125,7 @@ sequenceDiagram
 4. Connect each bulb to the factory's test Wi-Fi, with the setup code on its
    label. The page then counts it as tested. This proves that its radio, identity
    and cloud connection work. **Check the light, colours and electrical safety
-   separately**; see the [hardware tests](../docs/HARDWARE.md#tests-before-mass-production).
+   separately**; see the [hardware tests](../hardware/README.md#tests-before-mass-production).
 5. Switch the bulb off and on five times quickly, so that it forgets the test Wi-Fi.
 6. Choose **Mark ready**. Only tested bulbs are released. Repeat it after testing the rest.
 

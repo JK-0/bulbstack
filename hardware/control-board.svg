@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 670" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#1f2933">
+<title>Low-voltage control board around the ESP32-C3 module</title>
+<rect width="1120" height="670" fill="#fff"/>
+<text x="560" y="34" text-anchor="middle" font-weight="700" font-size="19">Low-voltage control board: what the firmware needs</text>
+<text x="560" y="56" text-anchor="middle" fill="#b42318">Reference only. Isolation, LED drivers and mains parts belong to the manufacturer and are not shown.</text>
+<rect x="430" y="110" width="260" height="500" rx="4" fill="#f4f6f8" stroke="#1f2933"/>
+<text x="560" y="350" text-anchor="middle" font-weight="700" font-size="17">ESP32-C3-MINI-1</text>
+<text x="560" y="372" text-anchor="middle">H4X version, 105 C</text>
+<path d="M108 120 h24 M120 120 v10" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="120" y="114" text-anchor="middle" font-weight="700" font-size="12">3.3V</text>
+<path d="M120 130 V150 H430" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="190" cy="150" r="4" fill="#1f2933"/>
+<circle cx="300" cy="150" r="4" fill="#1f2933"/>
+<text x="440" y="155" text-anchor="start">3V3  (3)</text>
+<path d="M190 150 v22 M178 172 h24 M178 180 h24 M190 180 v26" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="207" y="182" text-anchor="start" font-size="13">10 uF</text>
+<path d="M190 206 v8 M178 214 h24 M183 219 h14 M187 224 h6" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M300 150 v22 M288 172 h24 M288 180 h24 M300 180 v26" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="317" y="182" text-anchor="start" font-size="13">0.1 uF</text>
+<path d="M300 206 v8 M288 214 h24 M293 219 h14 M297 224 h6" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M318 254 h24 M330 254 v10" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="330" y="248" text-anchor="middle" font-weight="700" font-size="12">3.3V</text>
+<path d="M330 264 v8 l-8 4 l16 8 l-16 8 l16 8 l-16 8 l8 4 v8" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="343" y="296" text-anchor="start" font-size="13">10k</text>
+<path d="M330 320 V330 H430" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="330" cy="330" r="4" fill="#1f2933"/>
+<text x="440" y="335" text-anchor="start">EN  (8)</text>
+<path d="M330 330 H130" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="230" cy="330" r="4" fill="#1f2933"/>
+<path d="M230 330 v22 M218 352 h24 M218 360 h24 M230 360 v26" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="247" y="362" text-anchor="start" font-size="13">1 uF</text>
+<path d="M230 386 v8 M218 394 h24 M223 399 h14 M227 404 h6" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M318 374 h24 M330 374 v10" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="330" y="368" text-anchor="middle" font-weight="700" font-size="12">3.3V</text>
+<path d="M330 384 v8 l-8 4 l16 8 l-16 8 l16 8 l-16 8 l8 4 v8" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="343" y="416" text-anchor="start" font-size="13">10k</text>
+<path d="M330 440 V450 H430" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="330" cy="450" r="4" fill="#1f2933"/>
+<text x="440" y="455" text-anchor="start">IO9  (23)</text>
+<path d="M330 450 H130" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M318 484 h24 M330 484 v10" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="330" y="478" text-anchor="middle" font-weight="700" font-size="12">3.3V</text>
+<path d="M330 494 v8 l-8 4 l16 8 l-16 8 l16 8 l-16 8 l8 4 v8" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="343" y="526" text-anchor="start" font-size="13">10k</text>
+<path d="M330 550 V560 H430 M390 560 V590 H430" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="390" cy="560" r="4" fill="#1f2933"/>
+<text x="440" y="565" text-anchor="start">IO8  (22)</text>
+<text x="440" y="595" text-anchor="start">IO2  (5)</text>
+<circle cx="122" cy="330" r="8" fill="#fff" stroke="#b7791f" stroke-width="3"/>
+<text x="104" y="335" text-anchor="end" font-weight="700">RESET</text>
+<circle cx="122" cy="450" r="8" fill="#fff" stroke="#b7791f" stroke-width="3"/>
+<text x="104" y="455" text-anchor="end" font-weight="700">BOOT</text>
+<text x="680" y="145" text-anchor="end">IO4  (18)</text>
+<path d="M690 140 H930" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="740" y="134" text-anchor="start" font-size="12">PWM RED</text>
+<path d="M930 140 l-9 -5 v10 z" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="680" y="181" text-anchor="end">IO5  (19)</text>
+<path d="M690 176 H930" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="740" y="170" text-anchor="start" font-size="12">PWM GREEN</text>
+<path d="M930 176 l-9 -5 v10 z" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="680" y="217" text-anchor="end">IO6  (20)</text>
+<path d="M690 212 H930" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="740" y="206" text-anchor="start" font-size="12">PWM BLUE</text>
+<path d="M930 212 l-9 -5 v10 z" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="680" y="253" text-anchor="end">IO7  (21)</text>
+<path d="M690 248 H930" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="740" y="242" text-anchor="start" font-size="12">PWM COOL</text>
+<path d="M930 248 l-9 -5 v10 z" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="680" y="289" text-anchor="end">IO10  (16)</text>
+<path d="M690 284 H930" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="740" y="278" text-anchor="start" font-size="12">PWM WARM</text>
+<path d="M930 284 l-9 -5 v10 z" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="930" y="115" width="150" height="180" rx="4" fill="#fff7e6" stroke="#b7791f"/>
+<text x="1005" y="190" text-anchor="middle" font-weight="700">LED current</text>
+<text x="1005" y="208" text-anchor="middle" font-weight="700">control</text>
+<text x="1005" y="232" text-anchor="middle">5 channels</text>
+<path d="M850 140 V315 M850 284 V315" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="850" cy="140" r="4" fill="#1f2933"/>
+<path d="M850 315 v8 l-8 4 l16 8 l-16 8 l16 8 l-16 8 l8 4 v8" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="863" y="347" text-anchor="start" font-size="13">10k on each of the five lines</text>
+<path d="M850 371 v8 M838 379 h24 M843 384 h14 M847 389 h6" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="680" y="465" text-anchor="end">TXD0  (31)</text>
+<path d="M690 460 H900" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="680" y="505" text-anchor="end">RXD0  (30)</text>
+<path d="M690 500 H900" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="680" y="575" text-anchor="end">GND  (1, 2, 11, 14, 36-53)</text>
+<path d="M690 570 H780" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M780 570 v8 M768 578 h24 M773 583 h14 M777 588 h6" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="908" cy="460" r="8" fill="#fff" stroke="#b7791f" stroke-width="3"/>
+<text x="926" y="465" text-anchor="start" font-weight="700">TX</text>
+<circle cx="908" cy="500" r="8" fill="#fff" stroke="#b7791f" stroke-width="3"/>
+<text x="926" y="505" text-anchor="start" font-weight="700">RX</text>
+<circle cx="62" cy="640" r="8" fill="#fff" stroke="#b7791f" stroke-width="3"/>
+<text x="80" y="645" text-anchor="start">Test pad. Add one each for 3.3V and GND too. Numbers in brackets are module pins.</text>
+</svg>

@@ -42,20 +42,16 @@ pins 4, 5, 6, 7 and 10 on its headers. These do **not** work with this firmware:
 ESP32, ESP32-S3, ESP32-C6, ESP8266, Arduino Uno, Raspberry Pi.
 
 For the product itself, a manufacturer puts an ESP32-C3 *module* inside the bulb.
-See the [hardware specification](../docs/HARDWARE.md).
+See the [hardware specification](../hardware/README.md).
 
 ## 2. Connect the LEDs
 
 Unplug the USB cable first. Each LED gets its own resistor:
 
-```mermaid
-flowchart LR
-    p4["GPIO 4"] --> r1["220 ohm"] --> red["Red LED"] --> gnd["GND"]
-    p5["GPIO 5"] --> r2["220 ohm"] --> green["Green LED"] --> gnd
-    p6["GPIO 6"] --> r3["220 ohm"] --> blue["Blue LED"] --> gnd
-    p7["GPIO 7"] --> r4["220 ohm"] --> cool["Cool white LED"] --> gnd
-    p10["GPIO 10"] --> r5["220 ohm"] --> warm["Warm white LED"] --> gnd
-```
+![Wiring: GPIO 7, 6, 5, 4 and 10 each go through a 220 ohm resistor to the long leg of one LED; all short legs go to GND](../hardware/led-board/wiring.svg)
+
+The [LED board guide](../hardware/led-board/README.md) has a wire-by-wire table, the
+circuit diagram, and a ready-made PCB if you don't want a breadboard.
 
 - The **long leg** of the LED goes to the resistor, the **short leg** to `GND` (`G` on some boards).
 - Use the numbers printed next to the pins. They are GPIO numbers, not positions.

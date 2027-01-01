@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 410" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#1f2933">
+<title>Circuit of the LED board</title>
+<rect width="640" height="410" fill="#fff"/>
+<text x="330" y="32" text-anchor="middle" font-weight="700" font-size="18">Circuit of the LED board</text>
+<rect x="40" y="60" width="150" height="330" rx="4" fill="#f4f6f8" stroke="#1f2933"/>
+<text x="115" y="85" text-anchor="middle" font-weight="700">J1</text>
+<text x="115" y="103" text-anchor="middle" font-size="13">to ESP32-C3</text>
+<text x="180" y="140" text-anchor="end">1  GPIO 4</text>
+<path d="M190 135 H240" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M240 135 h10 l4 -8 l8 16 l8 -16 l8 16 l8 -16 l8 16 l4 -8 h10" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="274" y="121" text-anchor="middle" font-size="13">R1  220</text>
+<path d="M308 135 H360" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M360 135 h16" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M376 124 v22 l20 -11 z" fill="#e5484d" stroke="#1f2933" stroke-width="2"/>
+<path d="M396 124 v22 M396 135 h18" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 119 l8 -9 m-5 1 l5 -1 l0 5 M398 119 l8 -9 m-5 1 l5 -1 l0 5" fill="none" stroke="#1f2933" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M414 135 H560" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="560" cy="135" r="4" fill="#1f2933"/>
+<text x="425" y="126" text-anchor="start">D1  Red</text>
+<text x="180" y="184" text-anchor="end">2  GPIO 5</text>
+<path d="M190 179 H240" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M240 179 h10 l4 -8 l8 16 l8 -16 l8 16 l8 -16 l8 16 l4 -8 h10" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="274" y="165" text-anchor="middle" font-size="13">R2  220</text>
+<path d="M308 179 H360" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M360 179 h16" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M376 168 v22 l20 -11 z" fill="#27ae60" stroke="#1f2933" stroke-width="2"/>
+<path d="M396 168 v22 M396 179 h18" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 163 l8 -9 m-5 1 l5 -1 l0 5 M398 163 l8 -9 m-5 1 l5 -1 l0 5" fill="none" stroke="#1f2933" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M414 179 H560" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="560" cy="179" r="4" fill="#1f2933"/>
+<text x="425" y="170" text-anchor="start">D2  Green</text>
+<text x="180" y="228" text-anchor="end">3  GPIO 6</text>
+<path d="M190 223 H240" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M240 223 h10 l4 -8 l8 16 l8 -16 l8 16 l8 -16 l8 16 l4 -8 h10" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="274" y="209" text-anchor="middle" font-size="13">R3  220</text>
+<path d="M308 223 H360" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M360 223 h16" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M376 212 v22 l20 -11 z" fill="#2f6fed" stroke="#1f2933" stroke-width="2"/>
+<path d="M396 212 v22 M396 223 h18" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 207 l8 -9 m-5 1 l5 -1 l0 5 M398 207 l8 -9 m-5 1 l5 -1 l0 5" fill="none" stroke="#1f2933" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M414 223 H560" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="560" cy="223" r="4" fill="#1f2933"/>
+<text x="425" y="214" text-anchor="start">D3  Blue</text>
+<text x="180" y="272" text-anchor="end">4  GPIO 7</text>
+<path d="M190 267 H240" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M240 267 h10 l4 -8 l8 16 l8 -16 l8 16 l8 -16 l8 16 l4 -8 h10" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="274" y="253" text-anchor="middle" font-size="13">R4  220</text>
+<path d="M308 267 H360" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M360 267 h16" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M376 256 v22 l20 -11 z" fill="#cfeefb" stroke="#1f2933" stroke-width="2"/>
+<path d="M396 256 v22 M396 267 h18" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 251 l8 -9 m-5 1 l5 -1 l0 5 M398 251 l8 -9 m-5 1 l5 -1 l0 5" fill="none" stroke="#1f2933" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M414 267 H560" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="560" cy="267" r="4" fill="#1f2933"/>
+<text x="425" y="258" text-anchor="start">D4  Cool white</text>
+<text x="180" y="316" text-anchor="end">5  GPIO 10</text>
+<path d="M190 311 H240" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M240 311 h10 l4 -8 l8 16 l8 -16 l8 16 l8 -16 l8 16 l4 -8 h10" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="274" y="297" text-anchor="middle" font-size="13">R5  220</text>
+<path d="M308 311 H360" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M360 311 h16" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M376 300 v22 l20 -11 z" fill="#ffd9a0" stroke="#1f2933" stroke-width="2"/>
+<path d="M396 300 v22 M396 311 h18" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M388 295 l8 -9 m-5 1 l5 -1 l0 5 M398 295 l8 -9 m-5 1 l5 -1 l0 5" fill="none" stroke="#1f2933" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M414 311 H560" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="560" cy="311" r="4" fill="#1f2933"/>
+<text x="425" y="302" text-anchor="start">D5  Warm white</text>
+<text x="180" y="360" text-anchor="end">6  GND</text>
+<path d="M190 355 H560 M560 135 V355" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="560" cy="355" r="4" fill="#1f2933"/>
+<path d="M560 355 v8 M548 363 h24 M553 368 h14 M557 373 h6" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

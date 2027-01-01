@@ -21,7 +21,7 @@ Move on only when:
 |---|---|
 | 1 | Firmware runs for two weeks on a USB board, including updates and Wi-Fi loss |
 | 2 | You have quotes from three manufacturers and have checked their certificates |
-| 3 | Samples pass the tests in the [hardware specification](HARDWARE.md) |
+| 3 | Samples pass the tests in the [hardware specification](../hardware/README.md) |
 | 4 | Certificates name your exact model and brand |
 | 5 | 100 to 500 bulbs in real homes show an acceptable failure rate |
 | 6 | Support, returns and repairs to the cloud all work without you improvising |
