@@ -87,9 +87,41 @@ async function refresh() {
 $('signin').onsubmit = attempt(async e => {
   e.preventDefault();
   const form = Object.fromEntries(new FormData(e.target));
-  const { token: value } = await api('POST', '/' + (e.submitter?.value || 'login'), form);
+  const result = await api('POST', '/' + (e.submitter?.value || 'login'), form);
   e.target.reset();
-  setToken(value);
+  if (result.token) setToken(result.token); else say(result.message);
+});
+$('forgot').onclick = attempt(async () => {
+  const email = $('signin').elements.email;
+  if (!email.reportValidity()) return;
+  say((await api('POST', '/password/forgot', { email: email.value })).message);
+});
+$('reset').onsubmit = attempt(async e => {
+  e.preventDefault();
+  await api('POST', '/password/reset', { token: linkToken, password: e.target.elements.password.value });
+  e.target.reset();
+  $('reset').hidden = true;
+  setToken(null);
+  say('Password saved. Sign in with it.');
+});
+$('change').onsubmit = attempt(async e => {
+  e.preventDefault();
+  await api('POST', '/password/change', Object.fromEntries(new FormData(e.target)));
+  e.target.reset();
+  say('Password changed. Your other devices are signed out.');
+});
+$('export').onclick = attempt(async () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(await api('GET', '/account/export'), null, 2)]));
+  link.download = 'smart-bulb-data.json';
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+$('delete').onclick = attempt(async () => {
+  if (!confirm('Delete your account and remove all your bulbs from it?')) return;
+  await api('DELETE', '/account');
+  setToken(null);
+  say('Account deleted.');
 });
 $('claim').onsubmit = attempt(async e => {
   e.preventDefault();
@@ -100,5 +132,18 @@ $('claim').onsubmit = attempt(async e => {
 });
 $('signout').onclick = attempt(async () => { await api('POST', '/logout'); setToken(null); });
 
-setToken(token);
+// Links in emails look like /#verify=TOKEN and /#reset=TOKEN
+const [linkKind, linkToken] = location.hash.slice(1).split('=');
+if (linkToken) history.replaceState(null, '', '/');
+if (linkKind === 'reset' && linkToken) {
+  $('reset').hidden = false;
+} else {
+  setToken(token);
+  if (linkKind === 'verify' && linkToken) {
+    attempt(async () => {
+      await api('POST', '/email/verify', { token: linkToken });
+      say('Email confirmed. You can sign in now.');
+    })();
+  }
+}
 setInterval(() => { if (token && !document.hidden) refresh().catch(e => say(e.message)); }, 2000);

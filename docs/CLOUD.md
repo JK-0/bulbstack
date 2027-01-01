@@ -28,14 +28,39 @@ instead of queueing the command, so a light never changes by surprise hours late
 | `bulbs/ID/state` | Bulb to cloud | Full state |
 | `bulbs/ID/online` | Bulb to cloud | `1`, or `0` sent by the broker when the bulb drops off |
 
+## Code
+
+The API uses FastAPI. In `cloud/api/`:
+
+| File | Job |
+|---|---|
+| `app/main.py` | Starts the app, request log, security headers, health check |
+| `app/routers/account.py` | Signup, login, passwords, data export |
+| `app/routers/devices.py` | Adding and controlling bulbs |
+| `app/schemas.py` | Request and response formats, with their limits |
+| `app/security.py` | Password hashing, sessions, email links, attempt limits |
+| `app/mqtt.py`, `app/db.py`, `app/mail.py` | Broker, database and email |
+| `app/settings.py` | Settings from environment variables |
+| `app/migrations/` | Database changes, run in order at startup |
+| `app/static/` | Web app |
+| `manage.py` | Operator commands |
+
+To change the database, add a new numbered file to `migrations/`. Never edit a
+released one.
+
 ## API
 
 Interactive documentation: `http://localhost:8081/docs`. Send the token from
-signup or login as `Authorization: Bearer TOKEN`.
+login as `Authorization: Bearer TOKEN`.
 
 | Method and path | Purpose |
 |---|---|
-| `POST /v1/signup`, `/v1/login`, `/v1/logout` | Accounts and sessions |
+| `POST /v1/signup` | Create an account; sends a confirmation email |
+| `POST /v1/email/verify` | Confirm the email with the token from the link |
+| `POST /v1/login`, `/v1/logout` | Start and end a session |
+| `POST /v1/password/forgot`, `/v1/password/reset` | Reset a forgotten password by email |
+| `POST /v1/password/change` | Change the password and sign out other devices |
+| `GET /v1/account`, `/v1/account/export` | Account details; all stored personal data |
 | `DELETE /v1/account` | Delete the account and release its bulbs |
 | `GET /v1/devices` | List your bulbs with their state |
 | `POST /v1/devices` | Add a bulb: `{"id": "...", "code": "..."}` |
@@ -44,6 +69,31 @@ signup or login as `Authorization: Bearer TOKEN`.
 | `POST /v1/devices/ID/state` | Change `on`, `brightness` (1-100), `mode` (`white`, `color`), `kelvin` (2700-6500), `color` (`[r, g, b]`) |
 | `GET /healthz` | For your uptime monitor |
 
+Errors have a `detail` field. Every response has an `X-Request-ID` that matches
+its line in the log.
+
+## Email
+
+On your own machine, emails are not sent. They are written to the log:
+
+```sh
+docker compose logs api
+```
+
+For real email, add your provider's details to `cloud/.env`. Port 587 uses
+STARTTLS and 465 uses TLS; unencrypted email is not supported.
+
+```
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USER=your-user
+SMTP_PASSWORD=your-password
+MAIL_FROM=Smart Bulb <no-reply@example.com>
+```
+
+If `PUBLIC_URL` is https, the API refuses to start without `SMTP_HOST`, because
+the log would otherwise hold working sign-in links.
+
 ## Security
 
 - Each bulb has its own certificate. The broker limits it to its own topics, so
@@ -51,7 +101,11 @@ signup or login as `Authorization: Bearer TOKEN`.
 - Adding a bulb needs the random code printed on its label.
 - Passwords are stored as Argon2 hashes. Session tokens and claim codes are
   stored only as hashes.
-- Login, signup and claim attempts are limited.
+- An account works only after its email is confirmed. Email links work once, and
+  expire after 24 hours (confirm) or 1 hour (password reset).
+- Signup and password reset do not reveal who has an account.
+- Login, signup, email and claim attempts are limited.
+- The request log has no addresses, emails or tokens.
 
 To block a stolen or hacked bulb:
 
@@ -66,24 +120,20 @@ docker compose restart broker
    Mumbai for India, and two DNS names, such as `app.in.example.com` and
    `mqtt.in.example.com`.
 2. Clone this repository on it, then run `./setup.sh mqtt.in.example.com` in `cloud/`.
-3. Add to `cloud/.env`:
+3. Add to `cloud/.env`, with your email settings from [above](#email):
 
    ```
+   DOMAIN=app.in.example.com
+   PUBLIC_URL=https://app.in.example.com
    MQTT_BIND=0.0.0.0
+   COMPOSE_PROFILES=https
    ```
 
-4. Put an HTTPS proxy, such as Caddy, in front of `127.0.0.1:8081`. With Caddy:
-
-   ```
-   app.in.example.com {
-       reverse_proxy 127.0.0.1:8081
-   }
-   ```
-
-   Behind a proxy, every visitor seems to come from the proxy's address, which
-   weakens the attempt limits. Set `FORWARDED_ALLOW_IPS` in `.env` to the
-   address the API sees the proxy coming from. Never set it to `*` if the port
-   can be reached any other way.
+4. The `https` profile starts Caddy, which gets and renews the HTTPS certificate
+   by itself. If the server already has a web server on ports 80 and 443, leave
+   out `COMPOSE_PROFILES` and point that server at `127.0.0.1:8081`. It must
+   set `X-Forwarded-For` to the visitor's address, or the attempt limits will
+   treat all visitors as one.
 5. Open only ports 443, 80 (for the HTTPS certificate) and 8883.
 6. Run `docker compose up -d`.
 7. Move `factory/out/ca.key` off the server. It is only needed to create or
@@ -96,6 +146,12 @@ docker compose restart broker
 
 The broker and API certificates last two years. Renew them by running
 `setup.sh` again with the same hostname and restarting. Put the date in your calendar.
+
+To update later, back up, run `git pull`, then `docker compose up -d --build`.
+Database changes are applied at startup.
+
+If Docker reports that its network overlaps with another, set `SUBNET` in `.env`
+to a free range, such as `172.30.60.0/24`.
 
 ## Going global
 
@@ -129,12 +185,12 @@ selling in volume:
 
 ## Tests
 
-With the stack running, use two fresh bulbs:
-
 ```sh
-./tool.sh ../factory/factory.py make --count 2 --host localhost
-docker compose exec -T api python manage.py import < ../factory/out/devices.csv
-./tool.sh test_cloud.py b-FIRST-ID b-SECOND-ID
+cd cloud
+./test.sh
 ```
 
-The test uses up login and signup attempts, so wait 15 minutes between repeated runs.
+This takes under a minute. It starts a throwaway copy on other ports, so your
+running cloud and its data are not touched. It covers accounts, email links,
+HTTPS, bulb control and attempted attacks. Real bulbs and real email delivery
+are not covered.

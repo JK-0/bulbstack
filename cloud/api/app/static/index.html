@@ -13,6 +13,12 @@
   <label>Password (at least 10 characters)
     <input name="password" type="password" autocomplete="current-password" minlength="10" required></label>
   <div class="row"><button value="login">Sign in</button><button value="signup">Create account</button></div>
+  <button type="button" id="forgot" class="link">Forgot your password?</button>
+</form>
+<form id="reset" hidden>
+  <label>New password (at least 10 characters)
+    <input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+  <button>Save new password</button>
 </form>
 <main id="home" hidden>
   <div id="bulbs"></div>
@@ -22,6 +28,16 @@
       <label>Claim code <input name="code" autocomplete="off" required></label>
       <button>Add</button>
     </form>
+  </details>
+  <details><summary>Account</summary>
+    <form id="change">
+      <label>Current password <input name="current" type="password" autocomplete="current-password" required></label>
+      <label>New password (at least 10 characters)
+        <input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+      <button>Change password</button>
+    </form>
+    <p><button id="export">Download my data</button></p>
+    <p><button id="delete">Delete my account</button></p>
   </details>
   <button id="signout">Sign out</button>
 </main>

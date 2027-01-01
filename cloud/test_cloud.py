@@ -1,9 +1,7 @@
-"""End-to-end test against a running stack. See docs/CLOUD.md for how to run it.
-
-Uses two fresh bulbs made by factory.py and already imported:
-python test_cloud.py BULB_A BULB_B
-"""
+"""End-to-end test. Run it with ./test.sh, which starts a throwaway stack."""
 import json
+import os
+import re
 import secrets
 import ssl
 import subprocess
@@ -15,13 +13,22 @@ from pathlib import Path
 
 import paho.mqtt.client as paho
 
-API = "http://localhost:8081"
+API = "http://localhost:18081"
+HTTPS = "https://localhost:18443"
+MQTT_PORT = 18883
+LOG = Path("api.log")
 FACTORY = Path(__file__).resolve().parent.parent / "factory"
 A, B = sys.argv[1:3]
 
 
-def call(method, path, body=None, token=None):
-    request = urllib.request.Request(API + path, method=method)
+def random_ip():
+    return "203.0.113.%d" % secrets.randbelow(250) if secrets.randbelow(2) else "198.51.100.%d" % secrets.randbelow(250)
+
+
+def call(method, path, body=None, token=None, base=API, ip=None):
+    request = urllib.request.Request(base + path, method=method)
+    # The API believes this header from its own network, as it would from a proxy.
+    request.add_header("X-Forwarded-For", ip or random_ip())
     if token:
         request.add_header("Authorization", "Bearer " + token)
     data = None
@@ -29,7 +36,7 @@ def call(method, path, body=None, token=None):
         request.add_header("Content-Type", "application/json")
         data = json.dumps(body).encode()
     try:
-        with urllib.request.urlopen(request, data, timeout=10) as r:
+        with urllib.request.urlopen(request, data, timeout=10, context=ssl._create_unverified_context()) as r:
             text = r.read()
             return r.status, json.loads(text) if text and path != "/" else text
     except urllib.error.HTTPError as e:
@@ -55,11 +62,35 @@ def bulb_client(device, client_id=None, cert=True):
     return c
 
 
-def signup():
+def mailed(kind, email, subject):
+    """Returns the newest link token sent to an address, once it shows up in the log."""
+    pattern = rf"Email to {re.escape(email)}: {subject}\n.*?#{kind}=([\w-]+)"
+    found = []
+
+    def check():
+        found[:] = [t for t in re.findall(pattern, LOG.read_text(), re.S) if t not in used]
+        return found
+    wait_for(check, f"{kind} email")
+    used.add(found[-1])
+    return found[-1]
+
+
+def verify_token(email):
+    return mailed("verify", email, "Confirm your email")
+
+
+def signup(password="correct horse"):
     email = f"test-{secrets.token_hex(6)}@example.com"
-    status, body = call("POST", "/v1/signup", {"email": email, "password": "correct horse"})
-    assert status == 201, body
-    return email, body["token"]
+    assert call("POST", "/v1/signup", {"email": email, "password": password})[0] == 202
+    assert call("POST", "/v1/email/verify", {"token": verify_token(email)})[0] == 204
+    return email, login(email, password)[1]["token"]
+
+
+def login(email, password, **options):
+    return call("POST", "/v1/login", {"email": email, "password": password}, **options)
+
+
+used = set()
 
 
 def device(token, name):
@@ -71,11 +102,53 @@ email, alice = signup()
 _, mallory = signup()
 
 # Accounts
-assert call("POST", "/v1/login", {"email": email.upper(), "password": "correct horse"})[0] == 200
-assert call("POST", "/v1/login", {"email": email, "password": "wrong password"})[0] == 401
-assert call("POST", "/v1/signup", {"email": email, "password": "correct horse"})[0] == 409
+assert login(email.upper(), "correct horse")[0] == 200
+assert login(email, "wrong password")[0] == 401
+assert login("nobody@example.com", "wrong password")[0] == 401
 assert call("GET", "/v1/devices")[0] in (401, 403)
 assert call("GET", "/v1/devices", token="nonsense")[0] == 401
+
+# Signing up with a used email looks the same, and does not change that account
+first = call("POST", "/v1/signup", {"email": "new-person@example.com", "password": "correct horse"})
+again = call("POST", "/v1/signup", {"email": email, "password": "attacker password"})
+assert first == again and first[0] == 202
+wait_for(lambda: f"Email to {email}: You already have an account" in LOG.read_text(), "already registered email")
+assert login(email, "attacker password")[0] == 401
+
+# Login needs a confirmed email. An attacker who signs up first gains nothing.
+victim = f"victim-{secrets.token_hex(4)}@example.com"
+call("POST", "/v1/signup", {"email": victim, "password": "attacker password"})
+old_link = verify_token(victim)
+status, body = login(victim, "attacker password")
+assert status == 403, body
+newer_link = verify_token(victim)
+call("POST", "/v1/signup", {"email": victim, "password": "victim password"})
+link = verify_token(victim)
+for stale in (old_link, newer_link, "made-up"):
+    assert call("POST", "/v1/email/verify", {"token": stale})[0] == 400
+assert call("POST", "/v1/password/reset", {"token": link, "password": "wrong kind of link"})[0] == 400
+assert call("POST", "/v1/email/verify", {"token": link})[0] == 204
+assert call("POST", "/v1/email/verify", {"token": link})[0] == 400  # works once
+assert login(victim, "attacker password")[0] == 401
+assert login(victim, "victim password")[0] == 200
+
+# Password reset: signs out everywhere, works once, does not reveal accounts
+_, session = login(victim, "victim password")
+known = call("POST", "/v1/password/forgot", {"email": victim})
+assert known == call("POST", "/v1/password/forgot", {"email": "unknown@example.com"}) and known[0] == 202
+link = mailed("reset", victim, "Reset your password")
+assert call("POST", "/v1/password/reset", {"token": link, "password": "short"})[0] == 422
+assert call("POST", "/v1/password/reset", {"token": link, "password": "second password"})[0] == 204
+assert call("POST", "/v1/password/reset", {"token": link, "password": "third password"})[0] == 400
+assert call("GET", "/v1/devices", token=session["token"])[0] == 401
+assert login(victim, "victim password")[0] == 401
+
+# Changing the password keeps this session and ends the others
+one, two = (login(victim, "second password")[1]["token"] for _ in range(2))
+assert call("POST", "/v1/password/change", {"current": "wrong", "password": "third password"}, one)[0] == 403
+assert call("POST", "/v1/password/change", {"current": "second password", "password": "third password"}, one)[0] == 204
+assert call("GET", "/v1/account", token=one)[1]["email"] == victim
+assert call("GET", "/v1/account", token=two)[0] == 401
 
 # Claiming
 assert call("POST", "/v1/devices", {"id": A, "code": "WRONG"}, alice)[0] == 404
@@ -84,7 +157,7 @@ assert call("POST", "/v1/devices", {"id": A, "code": claim_code(A)}, mallory)[0]
 assert call("POST", f"/v1/devices/{A}/state", {"on": False}, alice)[0] == 409  # offline
 
 # Control
-bulb = subprocess.Popen([sys.executable, str(FACTORY / "virtual_bulb.py"), A], stdout=subprocess.DEVNULL)
+bulb = subprocess.Popen([sys.executable, str(FACTORY / "virtual_bulb.py"), A, "--port", str(MQTT_PORT)], stdout=subprocess.DEVNULL)
 try:
     wait_for(lambda: device(alice, A)["online"] and device(alice, A)["state"], "bulb online")
     change = {"on": False, "brightness": 20, "mode": "color", "color": [1, 2, 3]}
@@ -103,7 +176,7 @@ try:
     seen = []
     evil = bulb_client(B, client_id=A)
     evil.on_message = lambda c, u, m: seen.append(m.topic)
-    evil.connect("localhost", 8883)
+    evil.connect("localhost", MQTT_PORT)
     evil.loop_start()
     wait_for(evil.is_connected, "bulb B connected")
     evil.subscribe([(f"bulbs/{A}/#", 1), ("bulbs/#", 1), (f"bulbs/{A}/cmd", 1)])
@@ -123,7 +196,7 @@ try:
     refused = []
     anonymous.on_connect = lambda c, u, f, reason, p: refused.append(reason.is_failure)
     try:
-        anonymous.connect("localhost", 8883)
+        anonymous.connect("localhost", MQTT_PORT)
         for _ in range(10):
             anonymous.loop(0.1)
     except (ssl.SSLError, OSError):
@@ -134,6 +207,11 @@ finally:
     bulb.wait()
 wait_for(lambda: not device(alice, A)["online"], "bulb shown offline")
 
+# Data export has the person's own data and no secrets
+exported = call("GET", "/v1/account/export", token=alice)[1]
+assert exported["email"] == email and [b["id"] for b in exported["bulbs"]] == [A]
+assert "hash" not in json.dumps(exported)
+
 # Release, logout, account deletion
 assert call("DELETE", f"/v1/devices/{A}", token=alice)[0] == 204
 assert call("POST", "/v1/devices", {"id": A, "code": claim_code(A).lower()}, mallory)[0] == 201
@@ -142,7 +220,18 @@ assert call("GET", "/v1/devices", token=alice)[0] == 401
 assert call("DELETE", "/v1/account", token=mallory)[0] == 204
 assert call("GET", "/v1/devices", token=mallory)[0] == 401
 
-# Password guessing is slowed down
-codes = [call("POST", "/v1/login", {"email": email, "password": "guess guess"})[0] for _ in range(11)]
+# Password guessing is slowed down for the guesser, not for everyone
+codes = [login(email, "guess guess", ip="192.0.2.1")[0] for _ in range(11)]
 assert codes[0] == 401 and codes[-1] == 429, codes
+assert login(email, "correct horse", ip="192.0.2.2")[0] == 200
+
+# Over HTTPS, a visitor can't dodge that by faking their address
+codes = [login(victim, "guess guess", base=HTTPS, ip=f"192.0.2.{i}")[0] for i in range(11)]
+assert codes[0] == 401 and codes[-1] == 429, codes
+assert call("GET", "/", base=HTTPS)[1].startswith(b"<!DOCTYPE html>")
+
+# Unknown paths, and logs without personal data
+assert call("GET", "/v1/nope")[0] == 404 and call("GET", "/../manage.py")[0] == 404
+requests = [line for line in LOG.read_text().splitlines() if '"ms":' in line]
+assert len(requests) > 50 and not any("@" in line or "192.0.2" in line for line in requests)
 print("All cloud tests passed")

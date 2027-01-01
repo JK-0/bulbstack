@@ -58,11 +58,10 @@ The UK is a practical first export market: it uses the same B22 base and a simil
 | Security updates | Update system with rollback | Publish how long you will support each model |
 | Way to report flaws | | Publish a security contact page and handle reports |
 | Protected software | Production security settings | Try them on real chips |
-| Deleting personal data | Account deletion | Privacy policy, data export |
+| Deleting and exporting personal data | Both, in the web app | Privacy policy |
 
 ## Before the first customer
 
-- Email verification and password reset
 - Your own phone app, or Matter support, including Wi-Fi setup
 - Alexa and Google Home: each has its own certification. Matter may cover both
 - An outside security test

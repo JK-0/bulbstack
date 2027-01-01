@@ -10,8 +10,7 @@ import json
 import re
 import sys
 
-import db
-import mqtt
+from app import db, mqtt
 
 
 def import_devices():

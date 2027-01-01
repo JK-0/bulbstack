@@ -16,3 +16,4 @@ fieldset:disabled { opacity: .45; }
 .power { width: 100%; }
 .power[aria-pressed=true] { background: #ffb95e; color: #111; }
 .remove { font-size: .85rem; }
+.link { border: 0; padding: 12px 0; text-decoration: underline; }

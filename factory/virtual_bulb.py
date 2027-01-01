@@ -11,6 +11,7 @@ import paho.mqtt.client as paho
 parser = argparse.ArgumentParser()
 parser.add_argument("device")
 parser.add_argument("--host", default="localhost")
+parser.add_argument("--port", type=int, default=8883)
 args = parser.parse_args()
 
 folder = Path(__file__).resolve().parent / "out" / args.device
@@ -40,5 +41,5 @@ client.tls_set(str(folder / "ca.pem"), str(folder / "device.pem"), str(folder / 
 client.will_set(topic + "online", "0", qos=1, retain=True)
 client.on_connect = on_connect
 client.on_message = on_message
-client.connect(args.host, 8883, keepalive=30)
+client.connect(args.host, args.port, keepalive=30)
 client.loop_forever()

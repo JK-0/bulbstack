@@ -12,9 +12,9 @@ certified product: see [what is done, and what is not](#what-is-done-and-what-is
 
 ```mermaid
 flowchart LR
-    phone["Phone browser"] -->|HTTPS| proxy["HTTPS proxy"]
+    phone["Phone browser"] -->|HTTPS| proxy
     subgraph cloud["Cloud, one per region"]
-        proxy --> api["API and web app"]
+        proxy["Caddy HTTPS proxy"] --> api["FastAPI API and web app"]
         api <--> db[("PostgreSQL")]
         api <-->|"MQTT over TLS"| broker["Mosquitto broker"]
     end
@@ -26,7 +26,7 @@ flowchart LR
 | Folder | What it is |
 |---|---|
 | [`firmware/`](firmware) | ESP32-C3 firmware in C (ESP-IDF) |
-| [`cloud/`](cloud) | Broker, API, database and web app, run with Docker Compose |
+| [`cloud/`](cloud) | Broker, FastAPI API, database and web app, run with Docker Compose |
 | [`factory/`](factory) | Creates each bulb's identity, plus a virtual bulb for testing |
 
 | Guide | Read it to |
@@ -56,7 +56,14 @@ cat ../factory/out/b-YOUR-ID/label.txt
 ./tool.sh ../factory/virtual_bulb.py b-YOUR-ID
 ```
 
-Open <http://localhost:8081/>, create an account, and add the bulb with its ID and claim code.
+Open <http://localhost:8081/> and create an account. On your own machine the
+confirmation email goes to the log, so open the link shown by:
+
+```sh
+docker compose logs api | grep verify=
+```
+
+Then sign in, and add the bulb with its ID and claim code.
 
 <img src="docs/web-app.png" alt="Web app with one bulb: power button, brightness, white temperature and colour" width="320">
 
@@ -64,13 +71,12 @@ Open <http://localhost:8081/>, create an account, and add the bulb with its ID a
 
 | Area | Status |
 |---|---|
-| Cloud, accounts, control, per-bulb access rules | Works; tested end to end with virtual bulbs |
+| Cloud: accounts, email confirmation, password reset, control, HTTPS | Works; tested end to end with virtual bulbs. Not yet run on a public server |
 | Firmware | Compiles; light logic tested on a PC. **Not yet run on a real chip** |
 | Mains hardware | Specification only. No design, prototype or safety test |
 | Certification | Not started |
 | Alexa, Google Home, Apple Home, Matter | Not built |
 | Phone app | Web app only. Wi-Fi setup uses Espressif's app for now |
-| Email verification, password reset | Not built. Needed before real customers |
 
 ## License
 

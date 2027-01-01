@@ -1,26 +1,26 @@
 """Connection to the broker. Bulbs report their state; the API sends commands."""
 import json
 import logging
-import os
 import uuid
 
 import paho.mqtt.client as paho
 from psycopg.types.json import Jsonb
 
-from db import pool
+from .db import pool
+from .settings import settings
 
 log = logging.getLogger("uvicorn.error")
 
 
 def make_client():
     client = paho.Client(paho.CallbackAPIVersion.VERSION2, client_id="api-" + uuid.uuid4().hex)
-    certs = os.environ["CERT_DIR"]
+    certs = settings.cert_dir
     client.tls_set(certs + "/ca.pem", certs + "/api.pem", certs + "/api.key")
     return client
 
 
 def connect(client):
-    client.connect(os.environ["MQTT_HOST"], 8884, keepalive=30)
+    client.connect(settings.mqtt_host, settings.mqtt_port, keepalive=30)
 
 
 def _on_connect(client, userdata, flags, reason, properties):
@@ -55,7 +55,7 @@ def start():
     client = make_client()
     client.on_connect = _on_connect
     client.on_message = _on_message
-    client.connect_async(os.environ["MQTT_HOST"], 8884, keepalive=30)
+    client.connect_async(settings.mqtt_host, settings.mqtt_port, keepalive=30)
     client.loop_start()
 
 
