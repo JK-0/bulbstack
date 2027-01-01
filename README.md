@@ -60,7 +60,7 @@ A customer can only add a bulb that is ready to sell. Staff can block a bulb at 
 | [`aws-cloud/`](aws-cloud) | Terraform to run both apps on AWS |
 | [`factory-upload/`](factory-upload) | Tool that puts the firmware and an identity on each bulb in production |
 | [`firmware/`](firmware) | ESP32-C3 firmware in C (ESP-IDF) |
-| [`hardware/`](hardware) | Specification for the manufacturer, and a small LED board for development |
+| [`hardware/`](hardware) | Specification for the manufacturer, the control board PCB, and a small LED board for development |
 
 | Guide | Read it to |
 |---|---|
@@ -71,6 +71,7 @@ A customer can only add a bulb that is ready to sell. Staff can block a bulb at 
 | [AWS](aws-cloud/README.md) | Deploy and operate it on AWS, and add regions |
 | [Firmware](firmware/README.md) | Choose a board, upload the code, register the board and connect it |
 | [Hardware](hardware/README.md) | Brief a manufacturer: control board, power, tests, quotation |
+| [Control board](hardware/control-board/README.md) | Order the bulb's 3.3V ESP32-C3 board, and see what is left before selling |
 | [LED board](hardware/led-board/README.md) | Wire LEDs to a development board, or order the PCB |
 | [Launch](docs/LAUNCH.md) | Plan certification and the move from India to other markets |
 
@@ -124,6 +125,7 @@ An ESP32-C3 board and a USB cable are enough. The
 | Factory upload tool | Works with emulated boards. **Not yet tried with a real board** |
 | AWS infrastructure | Passes its tests. **Not yet deployed to a real AWS account** |
 | Firmware | Registers, connects by wire and obeys commands in a chip emulator. **Wi-Fi, Bluetooth and LEDs have never run yet** |
+| Control board, 3.3V | PCB design ready for prototypes; passes KiCad's checks. **Not yet reviewed or built** |
 | Mains hardware | Specification only. No design, prototype or safety test |
 | Certification | Not started |
 | Alexa, Google Home, Apple Home, Matter | Not built |

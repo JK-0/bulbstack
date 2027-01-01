@@ -1,0 +1,7 @@
+Designator,Quantity,Value,Package,Requirement
+U1,1,ESP32-C3-MINI-1-H4X,Module,"Espressif, 4 MB flash, 105 C version"
+C1,1,10uF,0805,"Ceramic, X7R, 10 V or more"
+C2,1,0.1uF,0603,"Ceramic, X7R, 16 V or more"
+C3,1,1uF,0603,"Ceramic, X7R, 10 V or more"
+"R1,R2,R3,R4,R5,R6,R7,R8,R9",9,10k,0603,"5% or better, rated to 125 C or more"
+J1,1,"Pin header, 1x7",2.54 mm,"Solder by hand or wave. Length and side to suit the driver board"

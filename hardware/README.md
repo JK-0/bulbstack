@@ -3,8 +3,9 @@
 What a manufacturer needs to quote, design, build and test the bulb. Send them
 this page.
 
-It is a brief, **not a finished design**. It deliberately has no mains schematic: a
-qualified engineer must design that part, and a safety lab must approve it.
+We supply a design for the 3.3V [control board](control-board/README.md), still to be built and tested.
+Everything else is a brief. It deliberately has no mains schematic: a qualified engineer
+must design that part, and a safety lab must approve it.
 Values marked * are our targets, to be agreed with you.
 
 For a small LED board to develop the firmware on, see [`led-board/`](led-board/README.md).
@@ -57,16 +58,17 @@ flowchart LR
 | Firmware, apps and cloud | Yes | |
 | Bulb identities and label data | Yes | |
 | Mains driver, LEDs, heat, housing | Agree | Design and build |
-| Control board | Firmware requirements below | Design and build |
+| Control board | [PCB design](control-board/README.md), V1 | Review, adapt and build |
 | Uploading, labelling, testing every bulb | Factory app, and test limits with you | Do |
 | Safety, radio and energy certificates | Brand owner; see the [launch plan](../docs/LAUNCH.md) | Tests, samples and reports |
 
 ## Control board
 
-![Reference circuit around the ESP32-C3 module: supply capacitors, reset and boot pins, five PWM outputs with pull-down resistors, and test pads](control-board.svg)
+[![Front and back of the control board](control-board/control-board.svg)](control-board/README.md)
 
-This shows what the firmware needs on the low-voltage side. Your engineer owns the
-final circuit and values. Check it against Espressif's
+The [control board folder](control-board/README.md) has the circuit, Gerber files, parts list and
+connector. Use it as it is, or build the same circuit into your own board. Either way,
+your engineer approves the final circuit and values. Check it against Espressif's
 [module datasheet](https://documentation.espressif.com/esp32-c3-mini-1_datasheet_en.pdf) and
 [hardware design guidelines](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/index.html).
 
