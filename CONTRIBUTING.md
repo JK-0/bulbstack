@@ -14,7 +14,7 @@ Bug reports, fixes, documentation and test results from real boards are all welc
 
 ## Report a problem
 
-Open an [issue](https://github.com/JK-0/esp32-smart-bulb/issues) with what you did, what you expected and
+Open an [issue](https://github.com/JK-0/bulbstack/issues) with what you did, what you expected and
 what you saw. Remove passwords, claim codes and keys from logs. Report security
 problems [privately](SECURITY.md) instead.
 

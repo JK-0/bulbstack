@@ -1,6 +1,6 @@
-# ESP32 smart bulb
+# BulbStack
 
-[![Tests](https://github.com/JK-0/esp32-smart-bulb/actions/workflows/tests.yml/badge.svg)](https://github.com/JK-0/esp32-smart-bulb/actions/workflows/tests.yml)
+[![Tests](https://github.com/JK-0/bulbstack/actions/workflows/tests.yml/badge.svg)](https://github.com/JK-0/bulbstack/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Status: prototype](https://img.shields.io/badge/status-prototype%2C%20not%20certified-orange)](#what-is-done-and-what-is-not)
 [![ESP32-C3](https://img.shields.io/badge/ESP32--C3-ESP--IDF%205.5-e7352c?logo=espressif&logoColor=white)](firmware/README.md)
@@ -10,7 +10,7 @@
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2a9d4b)](CONTRIBUTING.md)
 [![Sponsor](https://img.shields.io/badge/%E2%99%A5-Sponsor-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/JK-0)
 
-**An open-source Wi-Fi colour bulb, from the chip to the cloud.** Firmware, control board, customer app,
+**An open-source Wi-Fi smart bulb, from the ESP32-C3 chip to the cloud.** Firmware, control board, customer app,
 factory app and AWS infrastructure, designed to launch in India first and then in other countries.
 
 **[Project manual](docs/MANUAL.md)**: setup, workflows, diagrams and every setting ·
@@ -107,8 +107,8 @@ Needs Linux with Docker, and an authenticator app on your phone.
 1. Start everything, and invite yourself as the first factory admin:
 
    ```sh
-   git clone https://github.com/JK-0/esp32-smart-bulb.git
-   cd esp32-smart-bulb/local
+   git clone https://github.com/JK-0/bulbstack.git
+   cd bulbstack/local
    ./setup.sh
    docker compose up -d --wait
    docker compose exec factory python manage.py invite you@example.com
@@ -160,7 +160,7 @@ An ESP32-C3 board and a USB cable are enough. The
 ## Contribute
 
 Results from real boards are the most useful help right now. See [how to contribute](CONTRIBUTING.md), or
-[open an issue](https://github.com/JK-0/esp32-smart-bulb/issues). Please report security problems [privately](SECURITY.md).
+[open an issue](https://github.com/JK-0/bulbstack/issues). Please report security problems [privately](SECURITY.md).
 
 ## Sponsor
 

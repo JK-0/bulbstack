@@ -3,7 +3,7 @@
 ## Report a problem
 
 Please **don't open a public issue**. Use
-[Report a vulnerability](https://github.com/JK-0/esp32-smart-bulb/security/advisories/new); only the
+[Report a vulnerability](https://github.com/JK-0/bulbstack/security/advisories/new); only the
 maintainer can read it. Say which part is affected, how to reproduce it, and what an attacker gains.
 
 This is a small project, so there is no guaranteed response time and no reward. Please

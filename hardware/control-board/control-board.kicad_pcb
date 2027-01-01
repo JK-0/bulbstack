@@ -924,7 +924,7 @@
   (gr_text "TX" (at 110.73 95.9) (layer "B.SilkS") (tstamp 4e20c7b2-7da1-4d43-ae31-c585422f833a)
     (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror))
   )
-  (gr_text "ESP32-C3 BULB CONTROL V1" (at 112 92.6) (layer "B.SilkS") (tstamp 636ffa73-322f-4ea2-94ae-7acfbc65a193)
+  (gr_text "BULBSTACK CONTROL V1" (at 112 92.6) (layer "B.SilkS") (tstamp 636ffa73-322f-4ea2-94ae-7acfbc65a193)
     (effects (font (size 0.8 0.8) (thickness 0.12)) (justify mirror))
   )
   (gr_text "RX" (at 113.27 99.3) (layer "B.SilkS") (tstamp 738d71dc-a67f-46c0-95bb-298cfdc9d2b3)

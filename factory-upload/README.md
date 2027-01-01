@@ -30,7 +30,7 @@ You need Python 3.9 or newer, on Windows, Linux or macOS. Nothing else from
 Espressif is needed on this computer.
 
 ```sh
-cd esp32-smart-bulb/factory-upload
+cd bulbstack/factory-upload
 python -m venv .venv
 . .venv/bin/activate            # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt

@@ -92,7 +92,7 @@ choose version 5.5, and type the commands below in the **ESP-IDF PowerShell** it
 Also download this repository to that computer:
 
 ```sh
-git clone https://github.com/JK-0/esp32-smart-bulb.git
+git clone https://github.com/JK-0/bulbstack.git
 ```
 
 ## 4. Upload the firmware
@@ -100,7 +100,7 @@ git clone https://github.com/JK-0/esp32-smart-bulb.git
 Plug in the board, then:
 
 ```sh
-cd esp32-smart-bulb/firmware
+cd bulbstack/firmware
 idf.py build            # several minutes the first time
 idf.py flash monitor    # upload, then show the board's messages
 ```
@@ -166,7 +166,7 @@ of the computer running the apps, such as `192.168.1.20` (`hostname -I` shows it
 or a server's domain name. Ask your router to always give that computer the same address.
 
 ```sh
-cd esp32-smart-bulb/local
+cd bulbstack/local
 ./setup.sh 192.168.1.20
 grep -q '^MQTT_BIND=' .env || echo "MQTT_BIND=0.0.0.0" >> .env    # accept connections from other devices
 docker compose up -d --wait
@@ -207,7 +207,7 @@ that it was stored, run the same command with `verify_flash` instead of `write_f
 Now look at the messages again:
 
 ```sh
-cd esp32-smart-bulb/firmware
+cd bulbstack/firmware
 idf.py monitor
 ```
 
@@ -387,7 +387,7 @@ bulb's private key or load other firmware.
 In the ESP-IDF terminal, save it **outside this repository**:
 
 ```sh
-cd esp32-smart-bulb/firmware
+cd bulbstack/firmware
 python release.py new-key /safe/place/signing-key.pem
 ```
 

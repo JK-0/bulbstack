@@ -1,4 +1,4 @@
-# Project manual
+# BulbStack manual
 
 The whole project in one place: what it is, how the parts fit together, how to set it
 up, and what happens at every step from an empty board to a bulb in someone's home.
@@ -39,7 +39,7 @@ Each part also has its own detailed guide, linked where you need it.
 
 ## 1. What this project is
 
-A colour smart bulb with everything around it: the program in the bulb, its control
+BulbStack is a colour smart bulb with everything around it: the program in the bulb, its control
 board, the web app its owner uses, the web app the factory uses, and the cloud behind them.
 You run the cloud yourself, so no other company holds the customers' data.
 
@@ -182,8 +182,8 @@ Take them in this order. Each one proves something that the next one depends on.
 1. Start everything:
 
    ```sh
-   git clone https://github.com/JK-0/esp32-smart-bulb.git
-   cd esp32-smart-bulb/local
+   git clone https://github.com/JK-0/bulbstack.git
+   cd bulbstack/local
    ./setup.sh
    docker compose up -d --wait
    ```
@@ -235,7 +235,7 @@ Buy an **ESP32-C3-DevKitM-1**. It connects with a USB cable and needs no program
 3. Upload the firmware:
 
    ```sh
-   cd esp32-smart-bulb/firmware
+   cd bulbstack/firmware
    idf.py build
    idf.py flash monitor
    ```
@@ -315,7 +315,7 @@ flowchart TB
 **1 and 2. Sign the firmware**, in the ESP-IDF terminal:
 
 ```sh
-cd esp32-smart-bulb/firmware
+cd bulbstack/firmware
 python release.py new-key /safe/place/signing-key.pem    # once, ever
 python release.py build /safe/place/signing-key.pem      # for every version
 ```
@@ -527,7 +527,7 @@ To update the apps: on one server, back up, run `git pull`, then `docker compose
 
 Longer lists: [firmware](../firmware/README.md#when-something-is-wrong) ·
 [upload tool](../factory-upload/README.md#when-a-board-fails) ·
-[AWS](../aws-cloud/README.md#when-something-is-wrong). Still stuck? [Open an issue](https://github.com/JK-0/esp32-smart-bulb/issues).
+[AWS](../aws-cloud/README.md#when-something-is-wrong). Still stuck? [Open an issue](https://github.com/JK-0/bulbstack/issues).
 
 ## 12. Security
 
